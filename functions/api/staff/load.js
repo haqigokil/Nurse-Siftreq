@@ -1,9 +1,10 @@
-import { requestPeriodBounds, json, readJson, verifyMember, validMonth, getPublicSettings, getMemberCodes } from "../../_lib.js";
+import { requestPeriodBounds, json, readJson, authenticateStaff, createStaffToken, STAFF_SESSION_ERROR, validMonth, getPublicSettings, getMemberCodes } from "../../_lib.js";
 
 async function handleRequest({ request, env }) {
   const body = await readJson(request);
-  const member = await verifyMember(env, body.name, body.pin);
-  if (!member) return json({ ok: false, error: "名前またはPINが違います。" }, 401);
+  const { member, viaToken } = await authenticateStaff(env, body);
+  if (!member) return json({ ok: false, error: viaToken ? STAFF_SESSION_ERROR : "名前またはPINが違います。", sessionExpired: viaToken }, 401);
+  const session = viaToken ? {} : await createStaffToken(env, member);
 
   const settings = await getPublicSettings(env);
   const month = validMonth(body.month) ? body.month : settings.requestMonth;
@@ -16,7 +17,7 @@ async function handleRequest({ request, env }) {
     "SELECT r.request_date, COUNT(DISTINCT r.member_id) AS count FROM requests r JOIN members m ON m.id = r.member_id WHERE m.active = 1 AND r.request_date BETWEEN ? AND ? AND r.shift_code IN ('Y','U') GROUP BY r.request_date"
   ).bind(periodStart, periodEnd).all();
   const leaveCounts = Object.fromEntries((counts.results || []).map(r => [r.request_date, Number(r.count)]));
-  return json({ allowedCodes:await getMemberCodes(env,member), leaveCounts, ok: true, member: member.name, month, settings, requests: rows.results || [] });
+  return json({ ...session, allowedCodes:await getMemberCodes(env,member), leaveCounts, ok: true, member: member.name, month, settings, requests: rows.results || [] });
 }
 
 export async function onRequestPost(context) {

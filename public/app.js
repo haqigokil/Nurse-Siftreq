@@ -3,7 +3,7 @@ const loginHelpHTML=$("#staffHelp").innerHTML;
 let savedSnapshot="", saving=false;
 const labels={Y:"休み",U:"有休",F:"日勤",S:"半日"};
 const snapshot=()=>JSON.stringify([...state.requests].sort());
-const state = { name:"", pin:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, requests:new Map() };
+const state = { name:"", token:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, requests:new Map() };
 
 async function api(path, payload) {
   let res;
@@ -34,7 +34,9 @@ async function api(path, payload) {
   }
 
   if (!res.ok || !data || data.ok === false) {
-    throw new Error(data?.detail ? `${data.error || "サーバーエラー"}：${data.detail}` : (data?.error || `HTTP ${res.status}`));
+    const err = new Error(data?.detail ? `${data.error || "サーバーエラー"}：${data.detail}` : (data?.error || `HTTP ${res.status}`));
+    err.status = res.status; err.sessionExpired = Boolean(data?.sessionExpired);
+    throw err;
   }
   return data;
 }
@@ -67,6 +69,38 @@ async function loadMembers(){
   }
 }
 
+const STAFF_SESSION_KEY="kaigo_staff_session";
+function readStaffSession(){try{const s=JSON.parse(sessionStorage.getItem(STAFF_SESSION_KEY)||"null");if(s?.token&&Number(s.expiresAt)>Date.now())return s;}catch{}sessionStorage.removeItem(STAFF_SESSION_KEY);return null;}
+function showAdminScene(){
+  $("#staffPin").value="";
+  $("#loginScene").classList.add("hidden");
+  $("#adminDashboard").classList.remove("hidden");
+  document.body.classList.remove("is-login","staff-page");
+  document.body.classList.add("is-admin","admin-page");
+}
+function enterStaffArea(data){
+  if(data.staffToken){state.token=data.staffToken;sessionStorage.setItem(STAFF_SESSION_KEY,JSON.stringify({token:data.staffToken,expiresAt:data.expiresAt}));}
+  const name=data.member;
+  state.leaveCounts=data.leaveCounts||{}; state.name=name; state.settings=data.settings; state.month=data.month;
+  state.allowedCodes=data.allowedCodes||["Y","U","F",...(["及川","増田"].includes(name)?["S"]:[])];
+  state.requests=new Map(data.requests.map(r=>[r.request_date,r.shift_code]));
+  savedSnapshot=snapshot();
+  $("#loginScene").classList.add("hidden");document.body.classList.remove("is-login");$("#staffPin").value=""; $("#requestArea").classList.remove("hidden"); renderAll();
+}
+function endStaffSession(text){
+  sessionStorage.removeItem(STAFF_SESSION_KEY);
+  $("#staffHelp").innerHTML=loginHelpHTML; state.name="";state.token="";state.requests.clear(); savedSnapshot=snapshot();
+  $("#requestArea").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.add("is-login");$("#staffPin").value="";
+  if(text)msg($("#loginMsg"),text);
+}
+// Restore a login after a page refresh (session lasts until the tab is closed or the token expires).
+async function restoreSession(){
+  if(window.adminPortal?.resume&&await window.adminPortal.resume().catch(()=>false)){showAdminScene();return;}
+  const s=readStaffSession(); if(!s)return;
+  try{ const data=await api("/api/staff/load",{staffToken:s.token,month:state.month}); state.token=s.token; enterStaffArea(data); }
+  catch(e){ endStaffSession(e.status===401?e.message:""); }
+}
+
 let loginPending=false;
 async function login(){
   if(loginPending)return;
@@ -78,21 +112,13 @@ async function login(){
     if(name==="__admin__"){
       await window.adminPortal.open(pin);
       sessionStorage.removeItem("kaigo_admin_pin");
-      $("#staffPin").value="";
-      $("#loginScene").classList.add("hidden");
-      $("#adminDashboard").classList.remove("hidden");
-      document.body.classList.remove("is-login","staff-page");
-      document.body.classList.add("is-admin","admin-page");
+      showAdminScene();
       return;
     }
     sessionStorage.removeItem("kaigo_admin_pin");
     window.adminPortal.close();
     const data=await api("/api/staff/load",{name,pin,month:state.month});
-    state.leaveCounts=data.leaveCounts||{}; state.name=name; state.pin=pin; state.settings=data.settings; state.month=data.month;
-    state.allowedCodes=data.allowedCodes||["Y","U","F",...(["及川","増田"].includes(name)?["S"]:[])];
-    state.requests=new Map(data.requests.map(r=>[r.request_date,r.shift_code]));
-    savedSnapshot=snapshot();
-    $("#loginScene").classList.add("hidden");document.body.classList.remove("is-login");$("#staffPin").value=""; $("#requestArea").classList.remove("hidden"); renderAll();
+    enterStaffArea(data);
   }catch(e){ msg($("#loginMsg"),e.message); }finally{loginPending=false;$("#loginBtn").disabled=false;}
 }
 
@@ -171,18 +197,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.nam
 async function save(){
   if(saving||!isOpen())return;
   saving=true; renderCalendar();renderSummary(); $("#confirmSave").disabled=true;
-  try{ const requests=[...state.requests.entries()].map(([date,code])=>({date,code})); const data=await api("/api/staff/save",{name:state.name,pin:state.pin,month:state.month,requests}); savedSnapshot=snapshot(); $("#saveDialog").close(); msg($("#saveMsg"),`${data.saved}件の希望を保存しました。`,true); }
-  catch(e){$("#saveDialog").close();msg($("#saveMsg"),e.message)}
+  try{ const requests=[...state.requests.entries()].map(([date,code])=>({date,code})); const data=await api("/api/staff/save",{staffToken:state.token,month:state.month,requests}); savedSnapshot=snapshot(); $("#saveDialog").close(); msg($("#saveMsg"),`${data.saved}件の希望を保存しました。`,true); }
+  catch(e){$("#saveDialog").close();if(e.sessionExpired){saving=false;endStaffSession(e.message);return;}msg($("#saveMsg"),e.message)}
   finally {saving=false;$("#confirmSave").disabled=false;renderCalendar();renderSummary();}
-  try {const fresh=await api("/api/staff/load",{name:state.name,pin:state.pin,month:state.month});state.leaveCounts=fresh.leaveCounts||{};renderCalendar();} catch {}
+  try {const fresh=await api("/api/staff/load",{staffToken:state.token,month:state.month});state.leaveCounts=fresh.leaveCounts||{};renderCalendar();} catch {}
 }
-function logout(){ if(saving)return; if(snapshot()!==savedSnapshot&&!confirm("未保存の変更があります。ログアウトしますか？"))return; $("#staffHelp").innerHTML=loginHelpHTML; state.name="";state.pin="";state.requests.clear(); $("#requestArea").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.add("is-login");$("#staffPin").value=""; }
+function logout(){ if(saving)return; if(snapshot()!==savedSnapshot&&!confirm("未保存の変更があります。ログアウトしますか？"))return; $("#staffHelp").innerHTML=loginHelpHTML; sessionStorage.removeItem(STAFF_SESSION_KEY); state.name="";state.token="";state.requests.clear(); $("#requestArea").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.add("is-login");$("#staffPin").value=""; }
 
 $("#loginForm").addEventListener("submit",e=>{e.preventDefault();login();}); $("#saveBtn").addEventListener("click",()=>{$("#confirmSummary").textContent=monthLabel(state.month)+"："+$("#typeSummary").textContent;$("#saveDialog").showModal();}); $("#logoutBtn").addEventListener("click",logout);
 $("#confirmSave").addEventListener("click",save);
 $("#cancelSave").addEventListener("click",()=>$("#saveDialog").close());
 window.addEventListener("beforeunload",e=>{if(state.name&&snapshot()!==savedSnapshot){e.preventDefault();e.returnValue="";}});
-window.addEventListener("DOMContentLoaded",loadMembers);
+window.addEventListener("DOMContentLoaded",async()=>{await loadMembers();await restoreSession();});
 
 $("#togglePin").addEventListener("click",()=>{const input=$("#staffPin"),visible=input.type==="password";input.type=visible?"text":"password";$("#togglePin").setAttribute("aria-label",visible?"PINを隠す":"PINを表示");$("#togglePin").setAttribute("aria-pressed",String(visible));});
 function resetLoginInput(){

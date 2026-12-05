@@ -1,12 +1,12 @@
 import { requestPeriodBounds,
-  json, readJson, verifyMember, validMonth, dateBelongsToMonth,
+  json, readJson, authenticateStaff, STAFF_SESSION_ERROR, validMonth, dateBelongsToMonth,
   getPublicSettings, isRequestWindowOpen, getMemberCodes
 } from "../../_lib.js";
 
 async function handleRequest({ request, env }) {
   const body = await readJson(request);
-  const member = await verifyMember(env, body.name, body.pin);
-  if (!member) return json({ ok: false, error: "名前またはPINが違います。" }, 401);
+  const { member, viaToken } = await authenticateStaff(env, body);
+  if (!member) return json({ ok: false, error: viaToken ? STAFF_SESSION_ERROR : "名前またはPINが違います。", sessionExpired: viaToken }, 401);
 
   const settings = await getPublicSettings(env);
   const month = String(body.month || "");

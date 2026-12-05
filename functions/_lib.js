@@ -60,6 +60,43 @@ export async function requireAdmin(env, body) {
   if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
   return safeEqual(parts[3], await adminSignature(env, parts.slice(0, 3).join(".")));
 }
+
+// Staff sessions: after one PIN login the staff browser only holds a signed, expiring token.
+// The key includes the member's PIN hash, so changing a staff PIN logs that staff member out.
+export const STAFF_SESSION_HOURS = 8;
+export const STAFF_SESSION_ERROR = "ログインの有効期限が切れました。もう一度ログインしてください。";
+async function staffSignature(env, member, payload) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(`staff-session|${env.PIN_PEPPER}|${member.pin_hash}`),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  return base64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+}
+export async function createStaffToken(env, member) {
+  if (!env.PIN_PEPPER) throw new Error("PIN_PEPPER is not configured");
+  const expiresAt = Date.now() + STAFF_SESSION_HOURS * 60 * 60 * 1000;
+  const nonce = base64url(crypto.getRandomValues(new Uint8Array(12)));
+  const payload = `s1.${member.id}.${expiresAt}.${nonce}`;
+  return { staffToken: `${payload}.${await staffSignature(env, member, payload)}`, expiresAt };
+}
+export async function verifyStaffToken(env, token) {
+  if (!env.PIN_PEPPER) return null;
+  const parts = String(token || "").split(".");
+  if (parts.length !== 5 || parts[0] !== "s1") return null;
+  const id = Number(parts[1]), expiresAt = Number(parts[2]);
+  if (!Number.isInteger(id) || !Number.isFinite(expiresAt) || expiresAt < Date.now()) return null;
+  const member = await env.DB.prepare(
+    "SELECT id, name, pin_hash, active, sort_order FROM members WHERE id = ? LIMIT 1"
+  ).bind(id).first();
+  if (!member || Number(member.active) !== 1) return null;
+  const expected = await staffSignature(env, member, parts.slice(0, 4).join("."));
+  return safeEqual(parts[4], expected) ? member : null;
+}
+// Accepts either a staff session token or name + PIN (first login).
+export async function authenticateStaff(env, body) {
+  if (body?.staffToken) return { member: await verifyStaffToken(env, body.staffToken), viaToken: true };
+  return { member: await verifyMember(env, body?.name, body?.pin), viaToken: false };
+}
 export const ADMIN_SESSION_ERROR = "管理画面のログイン有効期限が切れました。もう一度ログインしてください。";
 
 export async function sha256Hex(text) {

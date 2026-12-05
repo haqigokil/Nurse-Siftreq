@@ -10,3 +10,6 @@ node_modules/
 deployments.json
 manifest.json
 live-website-open.jpg
+
+# Old member migrations contain staff PIN hashes
+migrations/

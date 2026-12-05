@@ -104,7 +104,13 @@ $("#saveAnnouncementBtn").addEventListener("click",async()=>{
 function syncRequestSwitch(){ $("#requestSwitchStatus").textContent=$("#setOpen").checked?"受付中":"受付停止中"; }
 $("#setOpen").addEventListener("change",syncRequestSwitch);
 
-window.adminPortal={async open(pin){adminToken="";try{const session=await api("/api/admin/login",{adminPin:pin});adminToken=session.token;await loadState();$("#adminArea").classList.remove("hidden");$("#adminNav").classList.remove("hidden");showView("dashboard");}catch(e){adminToken="";state=null;throw e;}},close(){dashboardRequest++;dashboardLoading=false;document.querySelectorAll(".dashboard-panel").forEach(p=>p.removeAttribute("aria-busy"));dashboardData=null;dashboardMonth="";$("#dashboardActivity").replaceChildren();$("#historyActivity").replaceChildren();adminToken="";state=null;selectedMemberId=null;requestView=null;requestViewLoading++;$("#adminArea").classList.add("hidden");$("#adminNav").classList.add("hidden");$("#memberEditPin").value="";}};
+const ADMIN_SESSION_KEY="kaigo_admin_session";
+async function startAdmin(){await loadState();$("#adminArea").classList.remove("hidden");$("#adminNav").classList.remove("hidden");showView("dashboard");}
+window.adminPortal={async open(pin){adminToken="";try{const session=await api("/api/admin/login",{adminPin:pin});adminToken=session.token;sessionStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({token:session.token,expiresAt:session.expiresAt}));await startAdmin();}catch(e){adminToken="";state=null;sessionStorage.removeItem(ADMIN_SESSION_KEY);throw e;}},
+async resume(){let saved=null;try{saved=JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY)||"null");}catch{}
+ if(!saved?.token||!(Number(saved.expiresAt)>Date.now())){sessionStorage.removeItem(ADMIN_SESSION_KEY);return false;}
+ adminToken=saved.token;try{await startAdmin();return true;}catch(e){adminToken="";state=null;sessionStorage.removeItem(ADMIN_SESSION_KEY);return false;}},
+close(){sessionStorage.removeItem(ADMIN_SESSION_KEY);dashboardRequest++;dashboardLoading=false;document.querySelectorAll(".dashboard-panel").forEach(p=>p.removeAttribute("aria-busy"));dashboardData=null;dashboardMonth="";$("#dashboardActivity").replaceChildren();$("#historyActivity").replaceChildren();adminToken="";state=null;selectedMemberId=null;requestView=null;requestViewLoading++;$("#adminArea").classList.add("hidden");$("#adminNav").classList.add("hidden");$("#memberEditPin").value="";}};
 
 // Dashboard rendering. Aggregate data comes from the authenticated state endpoint.
 
