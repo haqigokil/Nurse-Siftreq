@@ -1,0 +1,50 @@
+/* Unified login, drafted with Local AI; scoped to the entry screen. */
+.staff-page.is-login{background:radial-gradient(ellipse at top,#ffe1af,#f5eee4 70%)}
+.staff-page.is-login > .app-shell{display:block;min-height:100dvh}
+.staff-page.is-login .side-brand,.staff-page.is-login .topbar{display:none}
+.staff-page.is-login .main{padding:30px 16px;max-width:none;width:100%;box-sizing:border-box}
+.login-scene{max-width:430px;margin:auto;border-radius:30px;background:#fffaf4;overflow:hidden;box-shadow:0 18px 65px #9a59221c;border:1px solid #efd6b8}
+.login-container{display:flex;flex-direction:column;align-items:stretch;min-height:730px}
+.login-scene .hospital-img{width:100%;height:auto;display:block;aspect-ratio:440/200;object-fit:cover}
+.login-scene #loginCard{padding:16px 28px 0;max-width:none;width:auto;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;text-align:center}
+.login-heading{font-size:29px;letter-spacing:-.04em;line-height:1.35;color:#56473F;margin:0;font-weight:900}
+.login-subheading{color:#f27922;font-size:15px;font-weight:600;margin:7px 0 24px}
+
+.login-scene .form-group{text-align:left;margin-bottom:15px}
+.login-scene .form-group label{font-size:12px;font-weight:700;color:#786b60;display:block;margin-bottom:6px}
+.login-scene select,.login-scene input{width:100%;height:49px;border:1px solid #d9d5cf;border-radius:12px;background:#fff;font-family:inherit;font-size:15px;color:#4a4745;padding:0 14px;box-sizing:border-box;box-shadow:0 2px 4px #68401b04}
+.login-scene select:focus,.login-scene input:focus{outline:3px solid #ffcb9266;border-color:#f49340}
+.login-scene select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2379777a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px 8px;padding-right:44px}
+.login-scene .pin-wrapper{position:relative}
+.login-scene .pin-wrapper input{padding-right:47px}
+.login-scene .toggle-pin{position:absolute;right:4px;top:4px;border:0;border-radius:9px;width:42px;height:41px;background:transparent;color:#79777a;font-size:19px;cursor:pointer}
+.login-scene .login-btn{border:0;background:linear-gradient(135deg,var(--primary-2),var(--primary));color:#fff;width:100%;min-height:51px;border-radius:13px;font-family:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 20px rgba(233,123,45,.20);cursor:pointer;margin-top:5px}
+.login-scene .login-btn:before{content:'↪';font-size:22px;vertical-align:middle;margin-right:10px}
+.login-scene .login-btn:disabled{opacity:.55;cursor:wait}
+.login-scene #loginMsg{font-size:12px;line-height:1.5;min-height:18px;margin:10px 0 0;text-align:center}
+.login-scene #loginMsg.ok{color:#87796c}.login-scene #loginMsg.error{color:#b72e1b}
+.login-scene .forgot-pin{font-size:11px;font-weight:700;color:#e87829;margin:10px 0 4px;text-decoration:underline;text-underline-offset:3px}
+.login-scene .caregivers-img{display:block;width:100%;height:auto;margin-top:auto;aspect-ratio:440/210;object-fit:cover}
+body.is-admin > .app-shell{display:none}
+body.is-admin #adminDashboard > .app-shell{min-height:100dvh}
+@media(max-width:600px){.staff-page.is-login .main{padding:0}.login-scene{border-radius:0;max-width:430px;border:0;box-shadow:none;min-height:100dvh}.login-container{min-height:100dvh}.login-heading{font-size:27px}.login-scene #loginCard{padding:14px 24px 0}.login-subheading{margin-bottom:20px}.login-scene .caregivers-img{min-height:125px}}
+@media(prefers-reduced-motion:reduce){.login-scene *{transition:none}}
+
+/* Wide-screen composition drafted by Local AI, scoped and refined for this app. */
+@media(min-width:900px){
+ .staff-page.is-login .main{display:grid;align-items:center;min-height:100dvh;padding:40px 32px}
+ .login-scene{width:100%;max-width:1080px;border-radius:32px}
+ .login-container{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:260px 300px;min-height:0;background:linear-gradient(90deg,#fffaf4 50%,#fffdf9 50%)}
+ .login-scene .hospital-img{grid-column:1;grid-row:1;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center bottom}
+ .login-scene .caregivers-img{grid-column:1;grid-row:2;width:100%;height:auto;align-self:end;margin-top:0;aspect-ratio:440/210}
+ .login-scene #loginCard{grid-column:2;grid-row:1 / span 2;align-self:center;min-width:0;padding:44px 52px}
+ .login-heading{font-size:34px;letter-spacing:-.05em}
+ .login-subheading{margin-bottom:32px}
+ .login-scene select,.login-scene input{height:52px;font-size:16px}
+ .login-scene .toggle-pin{top:6px}
+ .login-scene .login-btn{min-height:54px;margin-top:9px}
+ .login-scene .forgot-pin{margin-top:18px}
+}
+
+
+

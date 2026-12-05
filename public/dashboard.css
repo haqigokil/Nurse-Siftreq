@@ -1,0 +1,109 @@
+/* Local-only admin overview and activity history. */
+.dashboard-panel{margin-top:20px}
+.dashboard-toolbar{display:flex;align-items:flex-end;justify-content:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.dashboard-toolbar label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.dashboard-toolbar select{min-width:145px;max-width:100%;padding:10px 32px 10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;color:var(--text);font:inherit}
+.dashboard-toolbar .btn{min-height:40px;padding:10px 18px}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.dashboard-kpi{display:flex;align-items:center;gap:12px;padding:20px 16px;border:1px solid #eadfd3;border-radius:17px;background:#fffefa;box-shadow:0 4px 15px #7c543205}
+.dashboard-kpi .kpi-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:var(--kpi-bg);color:var(--kpi-color)}
+.kpi-icon svg{width:23px;height:23px}
+.dashboard-kpi .kpi-label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.dashboard-kpi>div{min-width:0}.dashboard-kpi .kpi-label{overflow-wrap:anywhere}
+.dashboard-kpi strong{font-size:28px;font-weight:800;line-height:1.15;color:#403a36;font-variant-numeric:tabular-nums}
+.dashboard-kpi small{font-size:13px;margin-left:3px}.dashboard-kpi .kpi-rate{font-size:11px;display:block;color:var(--muted);margin-top:4px;min-height:15px}
+.dashboard-status{display:flex;align-items:center;justify-content:center;justify-self:start;align-self:end;gap:7px;min-height:40px;padding:8px 12px;box-sizing:border-box;background:#edf7ee;border:1px solid #cde4ce;border-radius:10px;color:#246b3b;font-size:12px;font-weight:800;white-space:nowrap}
+.dashboard-status.closed{background:#fff3e7;border-color:#efd6b7;color:#92601d}
+
+
+
+
+.dashboard-period,.dashboard-updated{font-size:12px;color:var(--muted);margin:12px 2px}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.dashboard-card{min-width:0;background:#fffefa;border:1px solid #eadfd3;border-radius:18px;padding:22px;box-shadow:0 5px 22px #78553204}
+.dashboard-card h2{font-size:16px;margin:0 0 18px;line-height:1.5;color:#493f38}
+.dashboard-card h2 small{font-size:11px;color:var(--muted);font-weight:500;margin-left:5px}
+.dashboard-ranking{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.dashboard-ranking li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:13px}
+.dashboard-ranking li:nth-child(-n+3){background:#fff2ec}.dashboard-ranking .rank{width:24px;text-align:center;font-weight:800;color:#b88734}
+.dashboard-ranking .rank-count{margin-left:auto;color:#bb5339;font-weight:800;white-space:nowrap}
+.dashboard-bars{display:grid;gap:19px;padding-top:8px}.dashboard-bar-row{display:grid;grid-template-columns:44px minmax(0,1fr) 38px;gap:12px;align-items:center;font-size:12px}
+.dashboard-bar-track{height:15px;background:#f5f0e9;border-radius:4px;overflow:hidden}.dashboard-bar-fill{height:100%;min-width:0;background:var(--bar-color);border-radius:4px}
+.dashboard-bar-row strong{text-align:right;font-size:12px}
+.activity-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.dashboard-history-link{font:inherit;font-size:12px;border:0;background:none;color:#b76b2e;cursor:pointer;white-space:nowrap}
+.activity-list{display:grid;gap:0}.activity-entry{padding:16px 0;border-top:1px solid #eee5da;min-width:0}.activity-entry:first-child{border-top:0;padding-top:0}
+.activity-line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.activity-line strong{font-size:14px;overflow-wrap:anywhere}.activity-line time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.activity-summary{font-size:12px;margin:8px 0;color:#75685d}.activity-detail{font-size:12px}.activity-detail summary{cursor:pointer;color:#a76733;max-width:max-content}
+.activity-changes{list-style:none;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0 0;margin:0}
+.activity-changes li{border:1px solid #eadfd3;background:#fbf7f0;border-radius:7px;padding:6px 8px;font-size:11px}.activity-changes li.added{background:#eef8ee;border-color:#d2e8cf}.activity-changes li.removed{background:#fff1ee;border-color:#f0d7ce}
+.dashboard-empty{color:var(--muted);font-size:13px;padding:26px 4px;text-align:center;line-height:1.8;list-style:none}
+#adminDashboard.overview-view #adminArea>.stats-row{display:none}
+
+
+
+.dashboard-panel[aria-busy=true]{opacity:.65}
+@media(max-width:1150px){.dashboard-kpis{gap:10px}.dashboard-kpi{padding:16px 12px;gap:8px}.dashboard-kpi .kpi-icon{flex-basis:34px;height:34px}.dashboard-kpi strong{font-size:25px}.dashboard-card{padding:18px}}
+@media(max-width:700px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.dashboard-toolbar{justify-content:flex-start}.dashboard-status{gap:12px}.dashboard-kpi{padding:16px 12px}.dashboard-card h2 small{display:block;margin-left:0}.activity-line{gap:5px}.dashboard-card{padding:18px 16px}.dashboard-toolbar label{flex:1;min-width:120px}.dashboard-toolbar select{width:100%;min-width:0}}
+@media(min-width:701px) and (max-width:1150px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dashboard-panel{transition:none}}
+@media(max-width:700px){
+ .admin-page #adminNav{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+ .admin-page #adminNav .side-nav-item{flex:0 0 auto;width:auto;white-space:nowrap;padding:11px 13px;font-size:12px;min-height:44px}
+ .admin-page #adminNav .menu-icon{width:18px;height:18px;flex-shrink:0}
+ 
+ 
+ #adminDashboard .topbar #adminExit{white-space:nowrap;flex:0 0 auto;font-size:12px;padding:10px 12px}
+}
+
+
+
+
+/* Read-only status sits flush left; reception changes remain in Settings. */
+#panel-dashboard .dashboard-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:12px}
+#panel-dashboard .dashboard-toolbar label{display:flex;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+#panel-dashboard .dashboard-toolbar select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2379777a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px;padding-right:40px}
+#dashboardStatus:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+@media(max-width:700px){#panel-dashboard .dashboard-toolbar{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}#panel-dashboard .dashboard-toolbar label{min-width:0}#panel-dashboard .dashboard-toolbar select{min-width:0;padding-right:18px}#dashboardStatus{font-size:11px;padding:8px 9px}#panel-dashboard .dashboard-toolbar .btn{padding:10px 12px}}
+/* Reception information is read-only. On phones it wraps above the report controls. */
+.dashboard-reception{display:flex;align-items:center;align-self:end;gap:10px;flex-wrap:wrap;min-width:0;min-height:40px}
+.dashboard-deadline{font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:700px){
+ #panel-dashboard .dashboard-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:10px 8px}
+ .dashboard-reception{grid-column:1/-1;justify-content:flex-start;gap:8px}
+ .dashboard-deadline{font-size:11px}
+ #panel-dashboard .dashboard-toolbar select{flex:1;min-width:0;width:auto;padding-right:40px}
+}
+
+/* Approved local preview: responsive history and live staff ranking. */
+/* Colorful admin menu icons — Local AI patch. */
+#adminNav .side-nav-item[data-view="dashboard"] .menu-icon { stroke: #2463b4; background: #eef6fc; outline: 5px solid #eef6fc; border-radius: 4px; }
+#adminNav .side-nav-item[data-view="settings"] .menu-icon { stroke: #247343; background: #eafbea; outline: 5px solid #eafbea; border-radius: 4px; }
+#adminNav .side-nav-item[data-view="members"] .menu-icon { stroke: #7944b2; background: #f3e5f5; outline: 5px solid #f3e5f5; border-radius: 4px; }
+#adminNav .side-nav-item[data-view="requests"] .menu-icon { stroke: #b34437; background: #fbe9e7; outline: 5px solid #fbe9e7; border-radius: 4px; }
+
+.history-ranking-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin:16px 0}
+.history-ranking-row>.dashboard-card{min-width:0}
+.history-avatar{width:32px;height:32px;border-radius:50%;background:#f5e6d3;color:#4a3b2a;font-weight:bold;flex-shrink:0;display:grid;place-items:center}
+.activity-entry{display:flex;gap:12px;padding:12px 0;border-top:1px dashed #eee5da}
+.history-content{flex:1;min-width:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.history-meta{display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;margin:4px 0}
+.history-meta time{font-size:10px;color:var(--muted);white-space:nowrap}
+.history-meta .activity-summary{font-size:10px;margin:0;line-height:1.6}
+.history-pill{display:inline-block;font-weight:bold;font-size:11px;padding:2px 8px;border-radius:999px;background:#eee7df;color:#46362c}
+.history-pill.pill-Y{background:#79a96b;color:white}.history-pill.pill-U{background:#efb54d;color:#46362c}.history-pill.pill-F{background:#5b98d2;color:white}.history-pill.pill-S{background:#bd94e4;color:#342040}
+.ranking-helper{font-size:12px;color:var(--muted);line-height:1.6;margin:-8px 0 18px}
+.staff-ranking-person{display:flex;align-items:center;gap:10px;min-width:0}.staff-ranking-person b{overflow-wrap:anywhere}.staff-ranking-person .history-avatar{width:30px;height:30px}
+@media(max-width:850px){.history-ranking-row{grid-template-columns:1fr;align-items:start}}
+
+/* Let the request chart fill its card and share the adjacent ranking's height. */
+.request-status-card{display:flex;flex-direction:column}
+.request-status-card>h2{flex:none}
+#dashboardBars{flex:1;min-height:0;gap:12px;padding-top:0;align-content:stretch;grid-auto-rows:minmax(32px,1fr)}
+#dashboardBars .dashboard-bar-track{height:18px}
+/* The top-seven ranking determines the shared row height on wide screens. */
+@media(min-width:851px){
+ .history-ranking-row>.activity-card{contain:size;min-height:240px;display:flex;flex-direction:column}
+ .history-ranking-row .activity-heading{flex:none}
+ #dashboardActivity{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;scrollbar-gutter:stable}
+}
+#historyCollapseBtn{min-height:44px;padding:8px 0 8px 12px}

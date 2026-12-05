@@ -1,0 +1,12 @@
+# Private data: never commit
+database-live.json
+database-restore.sql
+*.zip
+.dev.vars
+
+# Local tooling / capture files
+.wrangler/
+node_modules/
+deployments.json
+manifest.json
+live-website-open.jpg

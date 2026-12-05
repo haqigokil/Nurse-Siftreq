@@ -1,0 +1,10 @@
+name = "kaigo-siftreq"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-10-26"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kaigo-siftreq-db"
+database_id = "90b30210-a1f5-4bb6-8da1-b5d89f00f7b6"
+migrations_dir = "./migrations"
+migrations_table = "member_name_migrations"

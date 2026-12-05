@@ -1,0 +1,3 @@
+# Copy to .dev.vars and set values used only for local preview.
+ADMIN_PIN=local-only-admin-pin
+PIN_PEPPER=local-only-random-pepper

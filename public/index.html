@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e97b2d">
+  <title>kaigo-siftreq | 勤務希望申請</title>
+  <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css">
+<link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown"></head>
+<body class="staff-page is-login">
+  <div class="app-shell">
+    <aside class="side-brand">
+      <div class="brand-panel">
+        <div class="brand-logo-wrap"><img class="brand-logo" src="/saniikai_logo_transparent.png" alt="三医会ロゴ"></div>
+        <div>
+          <div class="brand-name">医療法人社団 三医会</div>
+          <div class="brand-sub">鶴川リハビリテーション病院</div>
+        </div>
+      </div>
+      <nav class="side-nav"><div class="side-nav-item active">勤務希望申請</div></nav>
+      <div id="staffHelp" class="side-note">
+        <strong>ログイン方法</strong>
+        <p><b>スタッフ</b><br>名前を選び、PINを入力して<br>「申請画面を開く」を押してください。</p>
+        <p><b>管理者</b><br>名前から「管理者」を選び、管理PINでログインしてください。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+<section id="loginScene" class="login-scene"><div class="login-container">
+  <img src="/login-hospital.svg" alt="病院イラスト" class="hospital-img">
+  <section id="loginCard" class="login-card">
+    <h1 class="login-heading">勤務希望システム</h1>
+    <p class="login-subheading">Kaigo Shift Request</p>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="memberName">ユーザー</label>
+        <select id="memberName" name="memberName" disabled></select>
+      </div>
+      <div class="form-group pin-group">
+        <label for="staffPin">PIN</label>
+        <div class="pin-wrapper">
+          <input type="password" id="staffPin" name="staffPin" inputmode="numeric" placeholder="PIN（4〜6桁）" autocomplete="current-password" required>
+          <button type="button" id="togglePin" aria-label="PINを表示" aria-pressed="false" class="toggle-pin"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <button type="submit" id="loginBtn" class="login-btn" disabled>ログイン</button>
+      <p id="loginMsg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="forgot-pin">PINを忘れた場合は管理者にご連絡ください。</p>
+  </section>
+  <img src="/login-caregivers-smooth.svg" alt="介護スタッフイラスト" class="caregivers-img">
+</div>
+</section>
+
+      <section id="requestArea" class="hidden">
+        <header class="topbar"><div class="user-chip"><span class="profile-badge"><span class="avatar" id="staffAvatar" aria-hidden="true"></span><span class="profile-copy"><span class="profile-status"><span aria-hidden="true">●</span> ログイン中</span><span id="staffHeading"></span></span></span><button id="logoutBtn" class="logout" type="button">ログアウト</button></div></header><div class="stats-row">
+          <div class="stat"><span class="stat-label"><span class="staff-stat-frame frame-period" aria-hidden="true"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m2 0h3"/></svg></span>対象月</span><strong id="monthLabel">-</strong></div>
+          <div class="stat"><span class="stat-label"><span class="staff-stat-frame frame-deadline" aria-hidden="true"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>締切</span><strong id="deadlineLabel">-</strong><span id="deadlineCountdown" class="deadline-countdown hidden" aria-live="polite"></span></div>
+          <div class="stat"><span class="stat-label"><span class="staff-stat-frame frame-requests" aria-hidden="true"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6m-6 4h6m-6 4h4"/></svg></span>申請数</span><strong id="requestCount">0</strong></div>
+        </div>
+
+        <div id="closedBanner" class="alert warning hidden">現在、希望受付は終了しています。</div>
+
+        <section id="announcementBox" class="card announcement hidden"><span class="notice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h4l12-5v14L7 14H3z"/><path d="m7 14 2 6h3l-2-5M22 9v6"/></svg></span><div class="notice-copy"><div class="section-title">お知らせ</div><p id="announcementText"></p></div></section><nav class="stepper" id="staffStepper" aria-label="申請の手順"><div class="step done" id="staffStep1"><div class="step-dot">✓</div><div class="step-label">希望種別</div></div><div class="step-line full" id="staffLine1"><i></i></div><div class="step" id="staffStep2"><div class="step-dot">2</div><div class="step-label">日付を選択</div></div><div class="step-line" id="staffLine2"><i></i></div><div class="step" id="staffStep3"><div class="step-dot">3</div><div class="step-label">確認・保存</div></div></nav><section class="card" id="typeSelectionCard"><div class="section-head"><div class="section-title"><span class="no">1</span>希望種別</div></div><p class="helper">種別を選んでから、カレンダーの日付をタップしてください。もう一度タップすると取り消せます。</p><div id="typeButtons" class="type-buttons"></div><p class="selected-note" id="selectedLabel"></p></section>
+
+        <section class="card calendar-card"><div class="section-head"><div class="section-title"><span class="no">2</span>日付を選択</div></div><div id="calendar"></div><div class="legend"><span>希望人数：少ない</span><span class="grad"></span><span>多い</span></div></section>
+
+        <section class="card" id="confirmCard"><div class="section-head"><div class="section-title"><span class="no">3</span>確認・保存</div><div id="typeSummary" class="summary-line"></div></div><div id="requestList" class="request-list"></div><button id="saveBtnDesktop" class="btn primary wide" type="button">保存する</button><span id="dirtyStatus" role="status"></span><div id="saveMsg" class="message" role="status" aria-live="polite"></div></section><div class="save-bar staff-save-bar"><button id="saveBtn" class="btn primary" type="button">保存する</button></div>
+      </section>
+    </main>
+  </div>
+  <section id="adminDashboard" class="hidden">
+  <div class="app-shell admin-shell">
+    <aside class="side-brand">
+      <div class="brand-panel">
+        <div class="brand-logo-wrap"><img class="brand-logo" src="/saniikai_logo_transparent.png" alt="三医会ロゴ"></div>
+        <div>
+          <div class="brand-name">医療法人社団 三医会</div>
+          <div class="brand-sub">管理画面</div>
+        </div>
+      </div>
+      <nav id="adminNav" class="side-nav hidden" aria-label="管理メニュー">
+<button class="side-nav-item" data-view="dashboard"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>ダッシュボード</span></button>
+        <button class="side-nav-item active" data-view="settings" aria-current="page"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 11h16m-11 5 2 2 4-4"/></svg><span>受付設定</span></button>
+        <button class="side-nav-item" data-view="members"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg><span>スタッフ管理</span></button>
+        <button class="side-nav-item" data-view="requests"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6m-6 4h6m-6 4h4"/></svg><span>申請一覧</span></button>
+      </nav>
+      <div class="side-note">受付状況の確認、スタッフ管理、申請一覧・履歴を確認できます。</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">ADMIN DASHBOARD</div><h1 id="adminPageTitle">希望申請 管理</h1><p id="adminPageDescription">勤務希望の受付状況と集計を確認できます。</p></div>
+        <button id="adminExit" type="button" class="btn ghost">ログアウト</button>
+      </header>
+
+      
+
+      <section id="adminArea" class="hidden">
+        <div class="stats-row">
+          <div class="stat"><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m2 0h3"/></svg>対象月</span><strong id="aMonthStat">-</strong></div>
+          <div class="stat"><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg>スタッフ</span><strong id="aMemberStat">0</strong></div>
+          <div class="stat"><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6m-6 4h6m-6 4h4"/></svg>申請件数</span><strong id="aRequestStat">0</strong></div>
+        </div>
+
+        <section id="panel-dashboard" class="admin-panel dashboard-panel" aria-label="ダッシュボード">
+  <div class="dashboard-toolbar"><div class="dashboard-reception"><div class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite"></div><span id="dashboardDeadline" class="dashboard-deadline"></span></div><label>表示月<select class="dashboard-month" aria-label="ダッシュボード表示月"></select></label><button class="btn ghost dashboard-refresh" type="button">更新</button></div>
+  <div class="dashboard-kpis" id="dashboardKpis"></div>
+  <p class="dashboard-period" id="dashboardPeriod"></p>
+  <div class="dashboard-grid">
+    <section class="dashboard-card"><h2>申請の多い日 <small>休み・有休 合計</small></h2><ol id="dashboardTopDates" class="dashboard-ranking"></ol></section>
+    <section class="dashboard-card request-status-card"><h2>申請状況 <small>種類別の合計</small></h2><div id="dashboardBars" class="dashboard-bars"></div></section>
+  </div>
+  <div class="history-ranking-row"><section class="dashboard-card activity-card"><div class="activity-heading"><h2>最近の申請履歴</h2><button class="dashboard-history-link" type="button">すべて見る →</button></div><div id="dashboardActivity" class="activity-list"></div></section><section class="dashboard-card staff-leaves-card"><h2>休みの申請が多いスタッフ</h2><p class="ranking-helper">休み・有休の申請日数</p><ol id="dashboardTopStaff" class="dashboard-ranking"></ol></section></div>
+  <p class="dashboard-updated" id="dashboardUpdated" role="status"></p>
+  <p class="message" id="dashboardMsg" role="status"></p>
+</section>
+<section id="panel-history" class="admin-panel dashboard-panel hidden" aria-label="申請履歴">
+  <div class="dashboard-toolbar"><label>表示月<select class="dashboard-month" aria-label="履歴表示月"></select></label><label>スタッフ<select id="historyStaff" aria-label="履歴スタッフ"><option value="">すべてのスタッフ</option></select></label><button class="btn ghost dashboard-refresh" type="button">更新</button></div>
+  <section class="dashboard-card"><div class="activity-heading"><h2>申請履歴</h2><button id="historyCollapseBtn" class="dashboard-history-link" type="button" aria-label="申請履歴を折りたたんでダッシュボードに戻る">折りたたむ ↑</button></div><p class="helper">表示月の保存履歴を新しい順に最大50件表示します。日時は日本時間（JST）です。</p><div id="historyActivity" class="activity-list"></div></section>
+  <p class="dashboard-updated" id="historyUpdated" role="status"></p><p class="message" id="historyMsg" role="status"></p>
+</section>
+
+<section id="panel-settings" class="card admin-panel" aria-label="受付設定">
+            <div class="section-title">受付設定</div>
+            <div class="form-grid two">
+              <div class="jp-date-field"><span id="setMonthLabel">対象月</span><input id="setMonth" type="hidden"><button id="setMonthButton" type="button" class="jp-date-button" aria-labelledby="setMonthLabel setMonthValue" aria-haspopup="dialog"><svg class="date-calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m2 0h3"/></svg><span id="setMonthValue" class="date-value">設定なし</span></button></div>
+              <div class="jp-date-field"><span id="setDeadlineLabel">締切日</span><input id="setDeadline" type="hidden"><button id="setDeadlineButton" type="button" class="jp-date-button" aria-labelledby="setDeadlineLabel setDeadlineValue" aria-haspopup="dialog"><svg class="date-calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h3m2 0h3"/></svg><span id="setDeadlineValue" class="date-value">設定なし</span></button></div>
+
+            </div>
+<div class="settings-save-row"><button id="saveSettingsBtn" class="btn primary">受付設定を保存</button><label class="request-switch"><span class="request-switch-title">希望受付</span><input id="setOpen" type="checkbox" role="switch" aria-label="希望受付"><span class="switch-track" aria-hidden="true"></span><span id="requestSwitchStatus" class="switch-status" aria-live="polite">受付停止中</span></label></div>
+            <div id="settingsMsg" class="message"></div>
+          <div class="announcement-section"><h2 class="section-title">スタッフお知らせ</h2><label class="announcement-editor"><textarea aria-label="スタッフお知らせ" id="setAnnouncement" rows="4" maxlength="2000" placeholder="例：11/10 停電予定があります。休み希望の調整にご協力ください。"></textarea></label><button id="saveAnnouncementBtn" class="btn primary">お知らせを保存</button><div id="announcementMsg" class="message" role="status"></div></div>
+</section>
+
+<section id="panel-members" class="card admin-panel hidden" aria-label="スタッフ管理">
+          <div class="section-head"><div><div class="section-title">スタッフ管理</div><div class="helper">PIN欄を空欄にするとPINは変更しません。</div></div></div>
+          <div class="member-edit-row">
+            <label>名前<input id="memberEditName" placeholder="名前" autocomplete="off"></label>
+            <label>新しいPIN（任意）<input id="memberEditPin" type="password" placeholder="変更時のみ入力" inputmode="numeric" autocomplete="new-password"></label>
+            <label>表示順<input id="memberEditOrder" type="number" value="100" placeholder="順番"></label>
+            <label class="switch-row small"><input id="memberEditActive" type="checkbox" checked> 有効（ログイン可）</label>
+
+          </div>
+<p class="helper active-help">「有効」を外して保存すると、ログイン・名前の選択・CSV出力の対象外になります。保存済みデータは削除されません。</p><fieldset class="member-permissions"><legend>申請できる希望種別</legend><p class="helper">スタッフを選んで設定し「保存」を押してください。すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</p><div class="check-row"><label><input type="checkbox" class="member-code" value="Y" checked> 休み <small>CSV:Y</small></label><label><input type="checkbox" class="member-code" value="U" checked> 有休 <small>CSV:U</small></label><label><input type="checkbox" class="member-code" value="F" checked> 日勤 <small>CSV:F</small></label><label><input type="checkbox" class="member-code" value="S" > 半日 <small>CSV:S</small></label></div></fieldset><button id="memberSaveBtn" class="btn primary">スタッフ情報・希望種別を保存</button><div id="memberDangerZone" class="member-danger hidden"><p class="helper">スタッフを削除すると、プロフィール・PIN・すべての月の希望が完全に削除されます。元に戻せません。休職などで一時的に外す場合は「有効」を外してください。</p><button id="memberDeleteBtn" type="button" class="btn danger">スタッフを削除</button></div>
+          <div id="memberChips" class="member-chips"></div>
+          <div id="memberMsg" class="message"></div>
+        
+</section>
+<section id="panel-requests" class="card admin-panel hidden" aria-label="申請一覧">
+          <div class="section-head">
+            <div><div class="section-title">申請一覧</div><div class="helper">Schedule Maker互換CSVをそのまま出力できます。</div></div>
+            <div class="action-row"><select id="requestPeriod" class="period-select" aria-label="申請一覧の表示期間"></select><button id="exportBtn" class="btn primary">CSVダウンロード</button></div>
+          </div>
+          <div id="refreshMsg" class="message" role="status" aria-live="polite"></div><p class="helper">表は左右にスクロールできます。</p><div class="table-wrap" tabindex="0" role="region" aria-label="月間申請一覧"><table id="requestMatrix" class="matrix"></table></div>
+        </section>
+      </section>
+    </main>
+  </div>
+<dialog id="jpDateDialog" aria-labelledby="jpDateTitle">
+    <h2 id="jpDateTitle">日付を選択</h2>
+    <div class="jp-date-navigation"><button id="jpDatePrev" class="btn ghost" type="button">‹</button><strong id="jpDatePeriod" aria-live="polite"></strong><button id="jpDateNext" class="btn ghost" type="button">›</button></div>
+    <div id="jpDateGrid"></div>
+    <div class="jp-date-actions"><button id="jpDateClear" class="btn ghost" type="button">締切なし</button><button id="jpDateCancel" class="btn ghost" type="button">キャンセル</button></div>
+  </dialog>
+  
+  
+</section>
+  <dialog id="memberDeleteDialog" aria-labelledby="memberDeleteTitle"><h2 id="memberDeleteTitle">スタッフを削除しますか？</h2><p><strong id="memberDeleteName"></strong> さんのプロフィール・PIN・すべての月の希望が完全に削除されます。この操作は元に戻せません。</p><label>確認のため、名前を入力してください<input id="memberDeleteConfirm" autocomplete="off"></label><div id="memberDeleteMsg" class="message"></div><div class="action-row"><button id="memberDeleteOk" type="button" class="btn danger" disabled>削除する</button> <button id="memberDeleteCancel" type="button" class="btn ghost">戻る</button></div></dialog>
+<dialog id="saveDialog"><h2>この内容で保存しますか？</h2><p id="confirmSummary"></p><p>選択を解除した日付は、保存済みの希望からも削除されます。</p><button id="confirmSave" class="btn primary">この内容で保存</button> <button id="cancelSave" class="btn ghost">戻る</button></dialog>
+  <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261108-remove-saved-label" defer></script>
+<script src="/dashboard-data.js?v=20261107-history-ranking" defer></script>
+<script src="/admin.js?v=20261205-admin-session" defer></script>
+<script src="/jp-picker.js" defer></script>
+</body>
+</html>
+
+
+

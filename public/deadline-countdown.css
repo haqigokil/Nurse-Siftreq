@@ -1,0 +1,4 @@
+#requestArea #deadlineCountdown{display:table;max-width:100%;margin-top:7px;padding:4px 9px;border-radius:999px;background:#fff0dc;color:#995820;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap}
+#requestArea #deadlineCountdown[data-tone="urgent"]{background:#ffebe5;color:#ae4332}
+#requestArea #deadlineCountdown[data-tone="expired"]{background:#f0eeeb;color:#776f68}
+@media(max-width:420px){#requestArea #deadlineCountdown{padding:3px 6px;font-size:11px}}
