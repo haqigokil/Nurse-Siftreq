@@ -21,5 +21,17 @@
 /* 5. Staff calendar: hide the count badge when nobody has requested leave. */
 #requestArea #calendar .day .count:empty{display:none}
 
-/* 6. Native controls follow the orange theme. */
-input[type="checkbox"],input[type="radio"],input[type="range"]{accent-color:#ed7927}
+/* 6. Checkboxes follow the orange theme with a white check mark. */
+input[type="radio"],input[type="range"],input[type="checkbox"][role="switch"]{accent-color:#ed7927}
+input[type="checkbox"]:not([role="switch"]){
+  -webkit-appearance:none;appearance:none;box-sizing:border-box;
+  width:20px;height:20px;min-height:20px;flex:none;margin:0;padding:0;
+  border:2px solid #d9b89a;border-radius:6px;background:#fff center/14px 14px no-repeat;
+  cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s
+}
+input[type="checkbox"]:not([role="switch"]):checked{
+  background-color:#ed7927;border-color:#ed7927;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+}
+input[type="checkbox"]:not([role="switch"]):focus-visible{outline:3px solid #1b70bb;outline-offset:2px}
+input[type="checkbox"]:not([role="switch"]):disabled{opacity:.5;cursor:not-allowed}
