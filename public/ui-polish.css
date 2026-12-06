@@ -35,3 +35,10 @@ input[type="checkbox"]:not([role="switch"]):checked{
 }
 input[type="checkbox"]:not([role="switch"]):focus-visible{outline:3px solid #1b70bb;outline-offset:2px}
 input[type="checkbox"]:not([role="switch"]):disabled{opacity:.5;cursor:not-allowed}
+
+/* スタッフ管理: 有効 on the left, the four request types on the right with equal spacing. */
+.admin-page .member-flags{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin:12px 0 4px}
+.admin-page .member-flags label{display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0;font-weight:800;white-space:nowrap;cursor:pointer}
+.admin-page .member-flags .member-active{min-height:0}
+.admin-page .member-codes{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+@media(max-width:600px){.admin-page .member-codes{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}

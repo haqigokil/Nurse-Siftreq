@@ -7,7 +7,7 @@
   <title>kaigo-siftreq | 勤務希望申請</title>
   <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261206-new-btn-last"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261206-member-flags"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -139,10 +139,9 @@
             <label>名前<input id="memberEditName" placeholder="名前" autocomplete="off"></label>
             <label>新しいPIN（任意）<input id="memberEditPin" type="password" placeholder="変更時のみ入力" inputmode="numeric" autocomplete="new-password"></label>
             <label>表示順<input id="memberEditOrder" type="number" value="100" placeholder="順番"></label>
-            <label class="switch-row small"><input id="memberEditActive" type="checkbox" checked> 有効（ログイン可）</label>
 
           </div>
-<p class="helper active-help">「有効」を外して保存すると、ログイン・名前の選択・CSV出力の対象外になります。保存済みデータは削除されません。</p><fieldset class="member-permissions"><legend>申請できる希望種別</legend><p class="helper">スタッフを選んで設定し「保存」を押してください。すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</p><div class="check-row"><label><input type="checkbox" class="member-code" value="Y" checked> 休み <small>CSV:Y</small></label><label><input type="checkbox" class="member-code" value="U" checked> 有休 <small>CSV:U</small></label><label><input type="checkbox" class="member-code" value="F" checked> 日勤 <small>CSV:F</small></label><label><input type="checkbox" class="member-code" value="S" > 半日 <small>CSV:S</small></label></div></fieldset><button id="memberSaveBtn" class="btn primary">スタッフ情報・希望種別を保存</button><div id="memberDangerZone" class="member-danger hidden"><p class="helper">スタッフを削除すると、プロフィール・PIN・すべての月の希望が完全に削除されます。元に戻せません。休職などで一時的に外す場合は「有効」を外してください。</p><button id="memberDeleteBtn" type="button" class="btn danger">スタッフを削除</button></div>
+<p class="helper active-help">「有効」を外して保存すると、ログイン・名前の選択・CSV出力の対象外になります。保存済みデータは削除されません。</p><fieldset class="member-permissions"><legend>申請できる希望種別</legend><p class="helper">スタッフを選んで設定し「保存」を押してください。すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</p><div class="member-flags"><label class="switch-row small member-active"><input id="memberEditActive" type="checkbox" checked> 有効（ログイン可）</label><div class="member-codes"><label><input type="checkbox" class="member-code" value="Y" checked> 休み</label><label><input type="checkbox" class="member-code" value="U" checked> 有休</label><label><input type="checkbox" class="member-code" value="F" checked> 日勤</label><label><input type="checkbox" class="member-code" value="S"> 半日</label></div></div></fieldset><button id="memberSaveBtn" class="btn primary">スタッフ情報・希望種別を保存</button><div id="memberDangerZone" class="member-danger hidden"><p class="helper">スタッフを削除すると、プロフィール・PIN・すべての月の希望が完全に削除されます。元に戻せません。休職などで一時的に外す場合は「有効」を外してください。</p><button id="memberDeleteBtn" type="button" class="btn danger">スタッフを削除</button></div>
           <div id="memberMsg" class="message"></div>
         
 </section>
