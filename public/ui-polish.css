@@ -1,0 +1,25 @@
+/* UI polish (2026-12-06): loaded last so it overrides earlier sheets. */
+
+/* 1. Admin menu on phones: all four tabs visible as a 2x2 grid (no hidden horizontal scroll). */
+@media(max-width:700px){
+  .admin-page #adminNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;padding-bottom:0}
+  .admin-page #adminNav .side-nav-item{width:100%;justify-content:center;white-space:nowrap;padding:10px 6px;font-size:13px;min-height:46px}
+}
+
+/* 2. Period dropdown: keep text readable on phones. */
+@media(max-width:1000px){.admin-page select.period-select{font-size:13px;padding:0 34px 0 12px;text-overflow:ellipsis}}
+
+/* 3. Staff management: picker above the form, clear edit/new state. */
+.admin-page .member-picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.admin-page .member-picker .member-chips{margin:0}
+.admin-page .member-chip.member-new{background:#fff;border:1px dashed #e0a878;color:#c0661f}
+.admin-page .member-chip.member-new.selected{background:#fff3e6;border-style:solid;border-color:#ed802b;color:#b85a17;box-shadow:none}
+.admin-page .member-editing{display:inline-block;margin:2px 0 6px;padding:6px 12px;border-radius:10px;background:#fff3e6;color:#8a4b1c;font-weight:800;font-size:14px}
+.admin-page .member-editing.is-new{background:#eef7ee;color:#2f6b3a}
+.admin-page .member-pin-help{margin:0 0 10px}
+
+/* 5. Staff calendar: hide the count badge when nobody has requested leave. */
+#requestArea #calendar .day .count:empty{display:none}
+
+/* 6. Native controls follow the orange theme. */
+input[type="checkbox"],input[type="radio"],input[type="range"]{accent-color:#ed7927}
