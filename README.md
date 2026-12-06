@@ -22,3 +22,8 @@ npx wrangler pages deploy public --project-name kaigo-siftreq --branch main
 Run from the repository root so `functions/` is bundled.
 
 Database backups (`database-*.json/sql`, `*.zip`) contain private staff data and PIN hashes and are git-ignored on purpose.
+
+## Automatic deploy (GitHub Actions)
+Every push or merged pull request to `main` deploys to production via `.github/workflows/deploy.yml`.
+Requires repository secrets `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+To redeploy by hand: Actions > Deploy to Cloudflare Pages > Run workflow.
