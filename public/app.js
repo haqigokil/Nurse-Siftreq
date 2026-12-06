@@ -155,7 +155,7 @@ function renderCalendar(){
   for(const ds of dates){
    const d=Number(ds.slice(8)),dow=new Date(y,m-1,d).getDay(),code=state.requests.get(ds)||'',n=Number(state.leaveCounts[ds]||0);
    const el=document.createElement('button');el.type='button';el.className=`day ${dow===0?'sun':dow===6?'sat':''} ${code?'code-'+code:''}`;el.dataset.date=ds;
-   const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n+'人';el.append(num,badge);
+   const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n>0?n+'人':'';el.append(num,badge);
    if(code){const c=document.createElement('span');c.className='code';c.textContent=({Y:'休',U:'有',F:'日',S:'半'})[code]||code;el.append(c);}
    const bg=['#fff','#fff7ea','#ffedcf','#ffdfae','#ffcf8b','#ffb877'][Math.min(5,Math.max(0,n))];if(!code)el.style.backgroundColor=bg;
    el.setAttribute('aria-label',`${m}月${d}日、${labels[code]||'未選択'}、保存済み休暇${n}人`);el.setAttribute('aria-pressed',String(Boolean(code)));el.disabled=!isOpen()||saving;

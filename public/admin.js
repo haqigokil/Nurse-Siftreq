@@ -38,6 +38,7 @@ const views={dashboard:"ダッシュボード",history:"申請履歴",settings:"
 function showView(view){
  if(!views[view])view="dashboard";
  if(view==="requests"&&currentView!=="requests")loadRequestPeriod();
+ if(["dashboard","history"].includes(view)&&!["dashboard","history"].includes(currentView)&&adminToken&&dashboardData&&!dashboardLoading)loadDashboard(dashboardMonth,true);
  currentView=view;$("#adminDashboard").classList.toggle("overview-view",["dashboard","history"].includes(view));
  document.querySelectorAll(".admin-panel").forEach(el=>el.classList.toggle("hidden",el.id!==`panel-${view}`));
  document.querySelectorAll("#adminNav button").forEach(b=>{const active=b.dataset.view===view||(view==="history"&&b.dataset.view==="dashboard");b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
@@ -47,11 +48,12 @@ function showView(view){
 document.querySelectorAll("#adminNav button").forEach(b=>b.addEventListener("click",()=>{history.replaceState(null,"",`#${b.dataset.view}`);showView(b.dataset.view);}));
 showView(location.hash.slice(1));
 
+function shortPeriodLabel(m){const [y,mo]=m.split("-").map(Number);return mo===12?`${y}/12/1〜${y+1}/1/11`:`${y}年${mo}月`;}
 function fillRequestPeriods(selected){
  const select=$("#requestPeriod");if(!select||!state)return;
  const current=state.settings.requestMonth,months=[...new Set([current,...(state.months||[]).filter(m=>m<=current),selected].filter(Boolean))].sort().reverse();
  select.replaceChildren();
- for(const month of months){const o=document.createElement("option");o.value=month;o.textContent=monthLabel(month)+(month===state.settings.requestMonth?"（受付対象）":"");select.append(o);}
+ for(const month of months){const o=document.createElement("option");o.value=month;o.textContent=shortPeriodLabel(month)+(month===state.settings.requestMonth?"（受付対象）":"");select.append(o);}
  select.value=selected||state.settings.requestMonth;
 }
 async function loadRequestPeriod(month){
@@ -74,7 +76,18 @@ async function loadRequestPeriod(month){
 $("#requestPeriod").addEventListener("change",e=>loadRequestPeriod(e.target.value));
 
 function selectedMember(){return state?.members.find(m=>m.id===selectedMemberId)||null;}
-function syncMemberDanger(){const zone=$("#memberDangerZone");if(zone)zone.classList.toggle("hidden",!selectedMember());}
+function syncMemberDanger(){
+ const m=selectedMember(),zone=$("#memberDangerZone");if(zone)zone.classList.toggle("hidden",!m);
+ const label=$("#memberEditing");if(label){label.textContent=m?`編集中：${m.name}`:"新規スタッフを追加";label.classList.toggle("is-new",!m);}
+ const nb=$("#memberNewBtn");if(nb){nb.classList.toggle("selected",!m);nb.setAttribute("aria-pressed",String(!m));}
+}
+$("#memberNewBtn").addEventListener("click",()=>{
+ selectedMemberId=null;
+ document.querySelectorAll("#memberChips button").forEach(chip=>{chip.classList.remove("selected");chip.setAttribute("aria-pressed","false");});
+ $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
+ document.querySelectorAll(".member-code").forEach(cb=>cb.checked=cb.value!=="S");
+ msg($("#memberMsg"),"");syncMemberDanger();$("#memberEditName").focus();
+});
 $("#memberDeleteBtn").addEventListener("click",()=>{
  const m=selectedMember();if(!m)return;
  $("#memberDeleteName").textContent=m.name;$("#memberDeleteConfirm").value="";$("#memberDeleteOk").disabled=true;msg($("#memberDeleteMsg"),"");
