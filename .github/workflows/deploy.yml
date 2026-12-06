@@ -1,0 +1,39 @@
+name: Deploy to Cloudflare Pages
+
+# Deploys the site to production (https://kaigo-siftreq.pages.dev) whenever main changes.
+# Can also be started by hand: Actions > Deploy to Cloudflare Pages > Run workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: |
+          for f in public/*.js; do node --check "$f"; done
+          for f in $(find functions -name '*.js'); do node --check --input-type=module < "$f"; done
+
+      - name: Deploy (code only, the database is not touched)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy public --project-name kaigo-siftreq --branch main --commit-hash ${{ github.sha }}
+
+      - name: Check the live site
+        run: |
+          sleep 15
+          curl -fsS https://kaigo-siftreq.pages.dev/api/health | head -c 400
