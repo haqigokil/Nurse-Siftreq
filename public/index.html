@@ -7,7 +7,7 @@
   <title>kaigo-siftreq | 勤務希望申請</title>
   <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261206-white-check"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261206-new-btn-last"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -134,7 +134,7 @@
 </section>
 
 <section id="panel-members" class="card admin-panel hidden" aria-label="スタッフ管理">
-          <div class="section-head"><div><div class="section-title">スタッフ管理</div><div class="helper">スタッフを選ぶと編集できます。新しく追加する場合は「＋新規スタッフ」を押してください。</div></div></div><div class="member-picker"><button id="memberNewBtn" type="button" class="member-chip member-new">＋新規スタッフ</button><div id="memberChips" class="member-chips"></div></div><div id="memberEditing" class="member-editing" role="status" aria-live="polite">新規スタッフを追加</div><p class="helper member-pin-help">PIN欄を空欄にするとPINは変更しません。</p>
+          <div class="section-head"><div><div class="section-title">スタッフ管理</div><div class="helper">スタッフを選ぶと編集できます。新しく追加する場合は「＋新規スタッフ」を押してください。</div></div></div><div class="member-picker"><div id="memberChips" class="member-chips"></div><button id="memberNewBtn" type="button" class="member-chip member-new">＋新規スタッフ</button></div><div id="memberEditing" class="member-editing" role="status" aria-live="polite">新規スタッフを追加</div><p class="helper member-pin-help">PIN欄を空欄にするとPINは変更しません。</p>
           <div class="member-edit-row">
             <label>名前<input id="memberEditName" placeholder="名前" autocomplete="off"></label>
             <label>新しいPIN（任意）<input id="memberEditPin" type="password" placeholder="変更時のみ入力" inputmode="numeric" autocomplete="new-password"></label>

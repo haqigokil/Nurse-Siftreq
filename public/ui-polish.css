@@ -11,7 +11,7 @@
 
 /* 3. Staff management: picker above the form, clear edit/new state. */
 .admin-page .member-picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
-.admin-page .member-picker .member-chips{margin:0}
+.admin-page .member-picker .member-chips{display:contents;margin:0}
 .admin-page .member-chip.member-new{background:#fff;border:1px dashed #e0a878;color:#c0661f}
 .admin-page .member-chip.member-new.selected{background:#fff3e6;border-style:solid;border-color:#ed802b;color:#b85a17;box-shadow:none}
 .admin-page .member-editing{display:inline-block;margin:2px 0 6px;padding:6px 12px;border-radius:10px;background:#fff3e6;color:#8a4b1c;font-weight:800;font-size:14px}
