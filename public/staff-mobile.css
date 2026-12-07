@@ -93,8 +93,11 @@
   body.staff-page #requestArea #staffHeading{color:#fff;font-size:23px}
   body.staff-page #requestArea .logout{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:10px 20px;box-shadow:none}
   body.staff-page #requestArea .logout:hover{background:rgba(255,255,255,.3)}
-  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:0;background:#fff;border:1px solid #f0e2d3;border-top:0;border-radius:0 0 26px 26px;margin:0 0 18px;padding:6px 0;box-shadow:0 10px 26px rgba(120,78,40,.09)}
-  body.staff-page #requestArea .stats-row .stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:14px 26px;min-height:0}
+  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #f0e2d3;border-top:0;border-radius:0 0 26px 26px;margin:0 0 18px;padding:6px 0;box-shadow:0 10px 26px rgba(120,78,40,.09)}
+  body.staff-page #requestArea .stats-row .stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:18px 20px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px}
+  body.staff-page #requestArea .stats-row .stat-label{justify-content:center;margin:0}
+  body.staff-page #requestArea .stats-row strong{margin:0}
+  body.staff-page #requestArea .stats-row .deadline-countdown{margin:0}
   body.staff-page #requestArea .stats-row .stat+.stat{border-left:1px solid #f1e6da}
   body.staff-page #requestArea .stats-row strong{font-size:18px}
   body.staff-page #requestArea .stats-row #requestCount{font-size:28px;color:#e97b2d}
