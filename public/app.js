@@ -42,7 +42,7 @@ async function api(path, payload) {
 }
 function msg(el, text, ok=false){ el.textContent=text||""; el.className=`message ${text?(ok?"ok":"error"):""}`; }
 function monthLabel(m){ if(!m)return"-"; const [y,mo]=m.split("-"); return Number(mo)===12 ? `${y}年12月1日〜${Number(y)+1}年1月11日` : `${y}年${Number(mo)}月`; }
-function formatJPDate(ds){ const d=new Date(`${ds}T00:00:00+09:00`); return `${d.getMonth()+1}月${d.getDate()}日`; }
+function formatJPDate(ds){ return `${Number(ds.slice(5,7))}月${Number(ds.slice(8,10))}日`; }
 function isOpen(){ const s=state.settings; if(!s?.requestsOpen)return false; const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo"}).format(new Date()); return !s.deadline || today<=s.deadline; }
 
 async function loadMembers(){
