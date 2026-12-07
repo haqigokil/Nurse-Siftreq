@@ -7,7 +7,7 @@
   <title>kaigo-siftreq | 勤務希望申請</title>
   <link rel="stylesheet" href="/styles.css?v=20261205-period-align"><link rel="stylesheet" href="/login.css"><link rel="stylesheet" href="/dashboard.css?v=20261108-dashboard-only"><link rel="stylesheet" href="/request-types.css">
 <link rel="stylesheet" href="/staff-redesign.css?v=20261108-remove-saved-label"><link rel="stylesheet" href="/deadline-countdown.css?v=20261108-countdown">
-<link rel="stylesheet" href="/ui-polish.css?v=20261206-member-flags"></head>
+<link rel="stylesheet" href="/ui-polish.css?v=20261207-staff-redesign"></head>
 <body class="staff-page is-login">
   <div class="app-shell">
     <aside class="side-brand">
@@ -133,17 +133,56 @@
           <div class="announcement-section"><h2 class="section-title">スタッフお知らせ</h2><label class="announcement-editor"><textarea aria-label="スタッフお知らせ" id="setAnnouncement" rows="4" maxlength="2000" placeholder="例：11/10 停電予定があります。休み希望の調整にご協力ください。"></textarea></label><button id="saveAnnouncementBtn" class="btn primary">お知らせを保存</button><div id="announcementMsg" class="message" role="status"></div></div>
 </section>
 
-<section id="panel-members" class="card admin-panel hidden" aria-label="スタッフ管理">
-          <div class="section-head"><div><div class="section-title">スタッフ管理</div><div class="helper">スタッフを選ぶと編集できます。新しく追加する場合は「＋新規スタッフ」を押してください。</div></div></div><div class="member-picker"><div id="memberChips" class="member-chips"></div><button id="memberNewBtn" type="button" class="member-chip member-new">＋新規スタッフ</button></div><div id="memberEditing" class="member-editing" role="status" aria-live="polite">新規スタッフを追加</div><p class="helper member-pin-help">PIN欄を空欄にするとPINは変更しません。</p>
-          <div class="member-edit-row">
-            <label>名前<input id="memberEditName" placeholder="名前" autocomplete="off"></label>
-            <label>新しいPIN（任意）<input id="memberEditPin" type="password" placeholder="変更時のみ入力" inputmode="numeric" autocomplete="new-password"></label>
-            <label>表示順<input id="memberEditOrder" type="number" value="100" placeholder="順番"></label>
-
+<section id="panel-members" class="card admin-panel hidden staff-mgr" aria-label="スタッフ管理">
+  <div class="sm-head">
+    <div><div class="section-title">スタッフ管理</div><div class="helper">スタッフを選んで編集、または新しく追加できます。</div></div>
+    <button id="memberNewBtn" type="button" class="btn primary sm-new">＋ 新規スタッフ</button>
+  </div>
+  <div class="sm-layout">
+    <aside class="sm-list-card" aria-label="スタッフ一覧">
+      <div class="sm-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="memberSearch" type="search" placeholder="名前で検索" autocomplete="off" aria-label="スタッフを検索"></div>
+      <div id="memberCount" class="sm-count"></div>
+      <div id="memberChips" class="sm-list" role="list"></div>
+    </aside>
+    <div class="sm-editor">
+      <div class="sm-editor-head">
+        <div id="memberAvatar" class="sm-avatar sm-avatar-lg is-new" aria-hidden="true">＋</div>
+        <div class="sm-editor-title"><div id="memberEditing" class="member-editing" role="status" aria-live="polite">新規スタッフを追加</div><div id="memberEditingSub" class="helper">名前とPINを入力して保存してください。</div></div>
+      </div>
+      <div class="sm-section">
+        <div class="sm-section-title">基本情報</div>
+        <div class="sm-grid">
+          <label class="sm-field sm-field-wide">名前<input id="memberEditName" placeholder="例：山田 花子" autocomplete="off"></label>
+          <label class="sm-field">表示順<input id="memberEditOrder" type="number" value="100" placeholder="順番" inputmode="numeric"></label>
+        </div>
+      </div>
+      <div class="sm-section">
+        <div class="sm-section-title">ログイン</div>
+        <div class="sm-grid">
+          <label class="sm-field sm-field-wide">新しいPIN<input id="memberEditPin" type="password" placeholder="変更時のみ入力（4桁以上）" inputmode="numeric" autocomplete="new-password"><span class="sm-hint">空欄のままならPINは変更しません。</span></label>
+          <div class="sm-field">ログイン状態
+            <label class="request-switch sm-active-switch"><input id="memberEditActive" type="checkbox" role="switch" checked aria-label="有効（ログイン可）"><span class="switch-track"></span><span id="memberActiveLabel" class="switch-status">有効</span></label>
+            <span class="sm-hint">無効にするとログイン・名前の選択・CSV出力の対象外になります。データは残ります。</span>
           </div>
-<p class="helper active-help">「有効」を外して保存すると、ログイン・名前の選択・CSV出力の対象外になります。保存済みデータは削除されません。</p><fieldset class="member-permissions"><legend>申請できる希望種別</legend><p class="helper">スタッフを選んで設定し「保存」を押してください。すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</p><div class="member-flags"><label class="switch-row small member-active"><input id="memberEditActive" type="checkbox" checked> 有効（ログイン可）</label><div class="member-codes"><label><input type="checkbox" class="member-code" value="Y" checked> 休み</label><label><input type="checkbox" class="member-code" value="U" checked> 有休</label><label><input type="checkbox" class="member-code" value="F" checked> 日勤</label><label><input type="checkbox" class="member-code" value="S"> 半日</label></div></div></fieldset><button id="memberSaveBtn" class="btn primary">スタッフ情報・希望種別を保存</button><div id="memberDangerZone" class="member-danger hidden"><p class="helper">スタッフを削除すると、プロフィール・PIN・すべての月の希望が完全に削除されます。元に戻せません。休職などで一時的に外す場合は「有効」を外してください。</p><button id="memberDeleteBtn" type="button" class="btn danger">スタッフを削除</button></div>
-          <div id="memberMsg" class="message"></div>
-        
+        </div>
+      </div>
+      <div class="sm-section">
+        <div class="sm-section-title">申請できる希望種別</div>
+        <div class="sm-codes">
+          <label class="sm-code" data-code="Y"><input type="checkbox" class="member-code" value="Y" checked><span class="sm-code-icon">休</span><span>休み</span></label>
+          <label class="sm-code" data-code="U"><input type="checkbox" class="member-code" value="U" checked><span class="sm-code-icon">有</span><span>有休</span></label>
+          <label class="sm-code" data-code="F"><input type="checkbox" class="member-code" value="F" checked><span class="sm-code-icon">日</span><span>日勤</span></label>
+          <label class="sm-code" data-code="S"><input type="checkbox" class="member-code" value="S"><span class="sm-code-icon">半</span><span>半日</span></label>
+        </div>
+        <span class="sm-hint">すべて外すと新しい希望は追加できません。保存済みの希望は残ります。</span>
+      </div>
+      <div class="sm-actions"><button id="memberSaveBtn" class="btn primary">保存する</button><div id="memberMsg" class="message"></div></div>
+      <div id="memberDangerZone" class="member-danger sm-danger hidden">
+        <div><div class="sm-danger-title">スタッフを削除</div><p class="helper">プロフィール・PIN・すべての月の希望が完全に削除されます。元に戻せません。一時的に外す場合は「ログイン状態」を無効にしてください。</p></div>
+        <button id="memberDeleteBtn" type="button" class="btn danger">削除する</button>
+      </div>
+    </div>
+  </div>
 </section>
 <section id="panel-requests" class="card admin-panel hidden" aria-label="申請一覧">
           <div class="section-head">
@@ -168,7 +207,7 @@
 <dialog id="saveDialog"><h2>この内容で保存しますか？</h2><p id="confirmSummary"></p><p>選択を解除した日付は、保存済みの希望からも削除されます。</p><button id="confirmSave" class="btn primary">この内容で保存</button> <button id="cancelSave" class="btn ghost">戻る</button></dialog>
   <script src="/deadline-countdown.js?v=20261108-countdown" defer></script><script src="/app.js?v=20261206-ui-polish" defer></script>
 <script src="/dashboard-data.js?v=20261107-history-ranking" defer></script>
-<script src="/admin.js?v=20261206-ui-polish" defer></script>
+<script src="/admin.js?v=20261207-staff-redesign" defer></script>
 <script src="/jp-picker.js" defer></script>
 </body>
 </html>

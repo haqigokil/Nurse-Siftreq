@@ -14,7 +14,26 @@ function render(){
   const s=state.settings; $("#setAnnouncement").value=s.announcement||""; $("#aMonthStat").textContent=monthLabel(s.requestMonth);$("#aMemberStat").textContent=String(state.members.filter(m=>Number(m.active)===1).length);$("#aRequestStat").textContent=String(state.requests.length);
   $("#setMonth").value=s.requestMonth;$("#setDeadline").value=s.deadline||"";$("#setOpen").checked=Boolean(s.requestsOpen);syncRequestSwitch();syncJPDateFields();
   
-  const chips=$("#memberChips");chips.innerHTML="";for(const m of state.members){const b=document.createElement("button");b.className=`member-chip ${Number(m.active)===1?"":"off"}`;b.classList.toggle("selected",m.id===selectedMemberId);b.setAttribute("aria-pressed",String(m.id===selectedMemberId));b.textContent=`${m.sort_order}. ${m.name}`;b.onclick=()=>{selectedMemberId=m.id;chips.querySelectorAll("button").forEach(chip=>{const active=chip===b;chip.classList.toggle("selected",active);chip.setAttribute("aria-pressed",String(active))});$("#memberEditName").value=m.name;$("#memberEditPin").value="";syncMemberDanger();$("#memberEditOrder").value=m.sort_order;$("#memberEditActive").checked=Number(m.active)===1;document.querySelectorAll(".member-code").forEach(cb=>cb.checked=(m.allowedCodes||["Y","U","F",...(["及川","増田"].includes(m.name)?["S"]:[])]).includes(cb.value))};chips.appendChild(b)}
+  const chips=$("#memberChips");chips.innerHTML="";
+  const activeCount=state.members.filter(m=>Number(m.active)===1).length;
+  $("#memberCount").textContent=`${state.members.length}名（有効 ${activeCount}名）`;
+  for(const m of state.members){
+    const on=Number(m.active)===1,codes=m.allowedCodes||["Y","U","F",...(["及川","増田"].includes(m.name)?["S"]:[])];
+    const b=document.createElement("button");b.type="button";b.className=`sm-item ${on?"":"off"}`;b.setAttribute("role","listitem");b.dataset.name=m.name;
+    b.classList.toggle("selected",m.id===selectedMemberId);b.setAttribute("aria-pressed",String(m.id===selectedMemberId));
+    const av=document.createElement("span");av.className="sm-avatar";av.textContent=Array.from(m.name.trim())[0]||"?";av.dataset.tone=String(m.id%6);
+    const body=document.createElement("span");body.className="sm-item-body";
+    const nm=document.createElement("span");nm.className="sm-item-name";nm.textContent=m.name;
+    const meta=document.createElement("span");meta.className="sm-item-meta";
+    const ord=document.createElement("span");ord.className="sm-order";ord.textContent=`#${m.sort_order}`;meta.append(ord);
+    for(const c of ["Y","U","F","S"]){if(codes.includes(c)){const t=document.createElement("span");t.className="sm-tag";t.dataset.code=c;t.textContent=({Y:"休",U:"有",F:"日",S:"半"})[c];meta.append(t);}}
+    body.append(nm,meta);
+    const st=document.createElement("span");st.className=`sm-status ${on?"on":"off"}`;st.textContent=on?"有効":"無効";
+    b.append(av,body,st);
+    b.onclick=()=>{selectedMemberId=m.id;chips.querySelectorAll("button").forEach(chip=>{const active=chip===b;chip.classList.toggle("selected",active);chip.setAttribute("aria-pressed",String(active))});$("#memberEditName").value=m.name;$("#memberEditPin").value="";$("#memberEditOrder").value=m.sort_order;$("#memberEditActive").checked=on;document.querySelectorAll(".member-code").forEach(cb=>cb.checked=codes.includes(cb.value));msg($("#memberMsg"),"");syncMemberDanger();if(matchMedia("(max-width:900px)").matches)$(".sm-editor").scrollIntoView({behavior:"smooth",block:"start"});};
+    chips.appendChild(b);
+  }
+  filterMembers();
   syncMemberDanger();
   renderMatrix();
 }
@@ -78,9 +97,15 @@ $("#requestPeriod").addEventListener("change",e=>loadRequestPeriod(e.target.valu
 function selectedMember(){return state?.members.find(m=>m.id===selectedMemberId)||null;}
 function syncMemberDanger(){
  const m=selectedMember(),zone=$("#memberDangerZone");if(zone)zone.classList.toggle("hidden",!m);
- const label=$("#memberEditing");if(label){label.textContent=m?`編集中：${m.name}`:"新規スタッフを追加";label.classList.toggle("is-new",!m);}
- const nb=$("#memberNewBtn");if(nb){nb.classList.toggle("selected",!m);nb.setAttribute("aria-pressed",String(!m));}
+ const label=$("#memberEditing");if(label){label.textContent=m?m.name:"新規スタッフを追加";label.classList.toggle("is-new",!m);}
+ const sub=$("#memberEditingSub");if(sub)sub.textContent=m?`表示順 #${m.sort_order} ・ ${Number(m.active)===1?"ログイン可":"無効（ログイン不可）"}`:"名前とPINを入力して保存してください。";
+ const av=$("#memberAvatar");if(av){av.textContent=m?(Array.from(m.name.trim())[0]||"?"):"＋";av.classList.toggle("is-new",!m);av.dataset.tone=m?String(m.id%6):"";}
+ syncActiveLabel();
 }
+function syncActiveLabel(){const l=$("#memberActiveLabel");if(l)l.textContent=$("#memberEditActive").checked?"有効":"無効";}
+$("#memberEditActive").addEventListener("change",syncActiveLabel);
+function filterMembers(){const q=($("#memberSearch")?.value||"").trim().replace(/\s+/g,"").toLowerCase();let shown=0;document.querySelectorAll("#memberChips .sm-item").forEach(el=>{const hit=!q||el.dataset.name.replace(/\s+/g,"").toLowerCase().includes(q);el.hidden=!hit;if(hit)shown++;});const empty=$("#memberEmpty");if(empty)empty.remove();if(!shown){const d=document.createElement("div");d.id="memberEmpty";d.className="sm-empty";d.textContent="該当するスタッフはいません。";$("#memberChips").append(d);}}
+$("#memberSearch").addEventListener("input",filterMembers);
 $("#memberNewBtn").addEventListener("click",()=>{
  selectedMemberId=null;
  document.querySelectorAll("#memberChips button").forEach(chip=>{chip.classList.remove("selected");chip.setAttribute("aria-pressed","false");});
