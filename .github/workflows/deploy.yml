@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare Pages
 
-# Deploys the site to production (https://kaigo-siftreq.pages.dev) whenever main changes.
+# Deploys the site to production (https://nurse-siftreq.pages.dev) whenever main changes.
 # Can also be started by hand: Actions > Deploy to Cloudflare Pages > Run workflow.
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: production-deploy
+  group: nurse-production-deploy
   cancel-in-progress: false
 
 permissions:
@@ -19,6 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Refuse to deploy without the nurse database id
+        run: |
+          if grep -qE 'REPLACE_WITH_NURSE_D1_DATABASE_ID|90b30210-a1f5-4bb6-8da1-b5d89f00f7b6|database_name = "kaigo' wrangler.toml; then
+            echo 'wrangler.toml still has a placeholder or a kaigo value. Set the nurse D1 database_id first.'; exit 1
+          fi
 
       - name: Check JavaScript syntax
         run: |
@@ -31,9 +37,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: pages deploy public --project-name kaigo-siftreq --branch main --commit-hash ${{ github.sha }}
+          command: pages deploy public --project-name nurse-siftreq --branch main --commit-hash ${{ github.sha }}
 
       - name: Check the live site
         run: |
           sleep 15
-          curl -fsS https://kaigo-siftreq.pages.dev/api/health | head -c 400
+          curl -fsS https://nurse-siftreq.pages.dev/api/bootstrap | head -c 400
