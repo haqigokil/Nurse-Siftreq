@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   member_id INTEGER NOT NULL,
   request_date TEXT NOT NULL,
-  shift_code TEXT NOT NULL CHECK (shift_code IN ('H','O','N','A','Y','U','F','S')),
+  shift_code TEXT NOT NULL CHECK (shift_code IN ('H','O','N','A','Y','U','F','S','K')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(member_id, request_date),
@@ -44,5 +44,5 @@ INSERT OR IGNORE INTO settings(key, value) VALUES ('request_month', '2027-01');
 INSERT OR IGNORE INTO settings(key, value) VALUES ('deadline', '2026-12-31');
 INSERT OR IGNORE INTO settings(key, value) VALUES ('requests_open', '0');
 INSERT OR IGNORE INTO settings(key, value) VALUES ('max_y_requests', '0');
-INSERT OR IGNORE INTO settings(key, value) VALUES ('allowed_codes', 'Y,U,F,S');
+INSERT OR IGNORE INTO settings(key, value) VALUES ('allowed_codes', 'Y,U,F,S,K');
 INSERT OR IGNORE INTO settings(key, value) VALUES ('announcement', '');

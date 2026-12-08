@@ -35,3 +35,15 @@
   #adminDashboard:not(.overview-view) #adminArea>.stats-row strong{margin:0;font-size:12.5px;line-height:1.4}
   #adminDashboard:not(.overview-view) #adminArea>.stats-row .stat:nth-child(n+2) strong{font-size:24px;line-height:1.1;color:#2563EB}
 }
+
+/* Admin sidebar brand: no frame, larger logo and text (2026-12-09). */
+.admin-page .brand-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 6px 10px;gap:14px}
+.admin-page .brand-logo-wrap{width:68px;height:68px}
+.admin-page .brand-name{font-size:19px;line-height:1.3;color:#475569}
+.admin-page .brand-sub{font-size:14px;margin-top:4px}
+@media(max-width:1000px){
+  .admin-page .brand-panel{padding:4px 2px 8px;gap:12px}
+  .admin-page .brand-logo-wrap{width:56px;height:56px}
+  .admin-page .brand-name{font-size:17px}
+  .admin-page .brand-sub{font-size:13px}
+}

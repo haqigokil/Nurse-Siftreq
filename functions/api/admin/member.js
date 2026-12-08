@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!(await requireAdmin(env, body))) return json({ ok: false, error: ADMIN_SESSION_ERROR }, 401);
 
-  if(body.allowedCodes !== undefined && (!Array.isArray(body.allowedCodes)||body.allowedCodes.some(c=>!["Y","U","F","S"].includes(c)))) return json({ok:false,error:"希望種別が正しくありません。"},400);
+  if(body.allowedCodes !== undefined && (!Array.isArray(body.allowedCodes)||body.allowedCodes.some(c=>!["Y","U","F","S","K"].includes(c)))) return json({ok:false,error:"希望種別が正しくありません。"},400);
   const name = String(body.name || "").trim();
   const pin = String(body.pin || "").trim();
   const active = body.active === false ? 0 : 1;

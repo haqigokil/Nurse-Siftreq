@@ -26,7 +26,7 @@ function render(){
     const nm=document.createElement("span");nm.className="sm-item-name";nm.textContent=m.name;
     const meta=document.createElement("span");meta.className="sm-item-meta";
     const ord=document.createElement("span");ord.className="sm-order";ord.textContent=`#${m.sort_order}`;meta.append(ord);
-    for(const c of ["Y","U","F","S"]){if(codes.includes(c)){const t=document.createElement("span");t.className="sm-tag";t.dataset.code=c;t.textContent=({Y:"休",U:"有",F:"日",S:"半"})[c];meta.append(t);}}
+    for(const c of ["Y","U","F","S","K"]){if(codes.includes(c)){const t=document.createElement("span");t.className="sm-tag";t.dataset.code=c;t.textContent=({Y:"休",U:"有",F:"日",S:"半",K:"研"})[c];meta.append(t);}}
     body.append(nm,meta);
     const st=document.createElement("span");st.className=`sm-status ${on?"on":"off"}`;st.textContent=on?(Number(m.pin_set)===1?"有効":"PIN未設定"):"無効";
     b.append(av,body,st);
@@ -43,10 +43,10 @@ function renderMatrix(){
   const view=currentRequestView(),table=$("#requestMatrix"),month=view.month,[y,m]=month.split("-").map(Number),dates=view.periodDates||[],jp=["日","月","火","水","木","金","土"];
   const map=new Map(view.requests.map(r=>[`${r.name}|${r.request_date}`,r.shift_code]));let html='<thead><tr><th>名前</th>';
   for(const ds of dates){const [year,mon,d]=ds.split("-").map(Number),dow=new Date(year,mon-1,d).getDay();html+=`<th class="${weekendClass(ds)}">${m===12?mon+"/":""}${d}（${jp[dow]}）</th>`}html+='</tr></thead><tbody>';
-  for(const mem of view.members.filter(x=>Number(x.active)===1)){html+=`<tr><td>${escapeHtml(mem.name)}</td>`;for(const ds of dates){const code=map.get(`${mem.name}|${ds}`)||"";html+=`<td class="${weekendClass(ds)} ${code?`cell-${code}`:""}">${escapeHtml(({S:"半",F:"日",Y:"休",U:"有"})[code]||code)}</td>`}html+='</tr>'}html+='</tbody>';table.innerHTML=html;
+  for(const mem of view.members.filter(x=>Number(x.active)===1)){html+=`<tr><td>${escapeHtml(mem.name)}</td>`;for(const ds of dates){const code=map.get(`${mem.name}|${ds}`)||"";html+=`<td class="${weekendClass(ds)} ${code?`cell-${code}`:""}">${escapeHtml(({S:"半",K:"研",F:"日",Y:"休",U:"有"})[code]||code)}</td>`}html+='</tr>'}html+='</tbody>';table.innerHTML=html;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function saveSettings(){try{const allowedCodes=["Y","U","F","S"];await api("/api/admin/settings",{adminToken,requestMonth:$("#setMonth").value,deadline:$("#setDeadline").value,maxYRequests:Number(state.settings.maxYRequests||0),requestsOpen:$("#setOpen").checked,allowedCodes});msg($("#settingsMsg"),"保存しました。",true);const draft=$("#setAnnouncement").value;await loadState();$("#setAnnouncement").value=draft;}catch(e){msg($("#settingsMsg"),e.message)}}
+async function saveSettings(){try{const allowedCodes=["Y","U","F","S","K"];await api("/api/admin/settings",{adminToken,requestMonth:$("#setMonth").value,deadline:$("#setDeadline").value,maxYRequests:Number(state.settings.maxYRequests||0),requestsOpen:$("#setOpen").checked,allowedCodes});msg($("#settingsMsg"),"保存しました。",true);const draft=$("#setAnnouncement").value;await loadState();$("#setAnnouncement").value=draft;}catch(e){msg($("#settingsMsg"),e.message)}}
 async function saveMember(){try{await api("/api/admin/member",{adminToken,allowedCodes:[...document.querySelectorAll(".member-code:checked")].map(cb=>cb.value),name:$("#memberEditName").value,pin:$("#memberEditPin").value,resetPin:$("#memberEditResetPin").checked&&!$("#memberEditPin").value,sortOrder:Number($("#memberEditOrder").value||100),active:$("#memberEditActive").checked});msg($("#memberMsg"),"保存しました。",true);await loadState()}catch(e){msg($("#memberMsg"),e.message)}}
 async function exportCsv(){try{const res=await fetch("/api/admin/export",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({adminToken,month:currentRequestView().month})});if(!res.ok){const t=await res.text();if(res.status===401)sessionExpired(t);throw new Error(t);}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`request_template_${currentRequestView().month.replace('-','_')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){if(adminToken)alert(e.message)}}
 $("#saveSettingsBtn").addEventListener("click",saveSettings);$("#memberSaveBtn").addEventListener("click",saveMember);$("#exportBtn").addEventListener("click",exportCsv);
@@ -110,7 +110,7 @@ $("#memberNewBtn").addEventListener("click",()=>{
  selectedMemberId=null;
  document.querySelectorAll("#memberChips button").forEach(chip=>{chip.classList.remove("selected");chip.setAttribute("aria-pressed","false");});
  $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditResetPin").checked=false;$("#memberPinState").textContent="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
- document.querySelectorAll(".member-code").forEach(cb=>cb.checked=cb.value!=="S");
+ document.querySelectorAll(".member-code").forEach(cb=>cb.checked=!["S","K"].includes(cb.value));
  msg($("#memberMsg"),"");syncMemberDanger();$("#memberEditName").focus();
 });
 $("#memberDeleteBtn").addEventListener("click",()=>{
@@ -152,8 +152,8 @@ close(){sessionStorage.removeItem(ADMIN_SESSION_KEY);dashboardRequest++;dashboar
 
 // Dashboard rendering. Aggregate data comes from the authenticated state endpoint.
 
-const dashboardLabels={Y:"休み",U:"有休",F:"日勤",S:"半日"};
-const dashboardColors={Y:"#ef9292",U:"#74c995",F:"#8dbdea",S:"#bd94e4"};
+const dashboardLabels={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};
+const dashboardColors={Y:"#ef9292",U:"#74c995",F:"#8dbdea",S:"#bd94e4",K:"#5fb3a8"};
 const kpiIcons={staff:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/>',done:'<path d="m5 12 4 4L19 6"/>',pending:'<circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/>',total:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 3h4"/>'};
 function dashboardDate(ds){
   const date=new Date(`${ds}T00:00:00+09:00`);
