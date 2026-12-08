@@ -76,4 +76,9 @@
 }/* KPI icon sits beside its label, like the strip on the other pages. */
 #panel-dashboard .dashboard-kpi .kpi-label{display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.5;margin-bottom:6px}
 #panel-dashboard .dashboard-kpi .kpi-label .kpi-icon{display:inline-grid}
-@media(max-width:760px){#panel-dashboard .dashboard-kpi .kpi-label{gap:5px;font-size:11.5px}#panel-dashboard .dashboard-kpi .kpi-icon svg{width:18px;height:18px}}
+@media(max-width:760px){#panel-dashboard .dashboard-kpi .kpi-label{gap:5px;font-size:11.5px}#panel-dashboard .dashboard-kpi .kpi-icon svg{width:18px;height:18px}}/* Dashboard KPIs: same height as the strip on the other tabs (rate shown inline next to the number). */
+#adminDashboard #panel-dashboard .dashboard-kpis>.dashboard-kpi{padding:16px 20px;gap:8px}
+#panel-dashboard .dashboard-kpi .kpi-label{margin-bottom:8px}
+#panel-dashboard .dashboard-kpi .kpi-rate:not(:empty){display:inline;margin:0 0 0 6px;font-size:11.5px;color:#64748B}
+#panel-dashboard .dashboard-kpi .kpi-rate:empty{display:none}
+@media(max-width:900px){#adminDashboard #panel-dashboard .dashboard-kpis>.dashboard-kpi{padding:12px 6px;gap:5px}#panel-dashboard .dashboard-kpi .kpi-label{margin-bottom:5px}}#panel-dashboard .dashboard-kpi strong{font-weight:700;font-variant-numeric:normal}
