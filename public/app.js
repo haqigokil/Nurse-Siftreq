@@ -157,7 +157,7 @@ function renderCalendar(){
    const el=document.createElement('button');el.type='button';el.className=`day ${dow===0?'sun':dow===6?'sat':''} ${code?'code-'+code:''}`;el.dataset.date=ds;
    const num=document.createElement('span');num.className='num';num.textContent=d;const badge=document.createElement('span');badge.className='count';badge.textContent=n>0?n+'人':'';el.append(num,badge);
    if(code){const c=document.createElement('span');c.className='code';c.textContent=({Y:'休',U:'有',F:'日',S:'半'})[code]||code;el.append(c);}
-   const bg=['#fff','#fff7ea','#ffedcf','#ffdfae','#ffcf8b','#ffb877'][Math.min(5,Math.max(0,n))];if(!code)el.style.backgroundColor=bg;
+   const bg=['#fff','#F8FAFC','#EFF6FF','#DBEAFE','#BFDBFE','#93C5FD'][Math.min(5,Math.max(0,n))];if(!code)el.style.backgroundColor=bg;
    el.setAttribute('aria-label',`${m}月${d}日、${labels[code]||'未選択'}、保存済み休暇${n}人`);el.setAttribute('aria-pressed',String(Boolean(code)));el.disabled=!isOpen()||saving;
    el.onclick=()=>{if(state.requests.get(ds)===state.selectedCode||(state.requests.has(ds)&&!state.allowedCodes.includes(state.requests.get(ds))))state.requests.delete(ds);else if(state.selectedCode)state.requests.set(ds,state.selectedCode);renderCalendar();renderSummary();root.querySelector(`[data-date="${ds}"]`)?.focus({preventScroll:true});};cal.append(el);
   }
@@ -178,7 +178,7 @@ function renderSummary(){
 }
 function renderAll(){
   $("#staffHeading").textContent=state.name; $("#staffAvatar").textContent=Array.from(state.name)[0]||"";
-  $("#staffHelp").textContent="ご不明な点がございましたら、管理者（天津、イルファン）までお問い合わせください。";
+  $("#staffHelp").textContent="ご不明な点がございましたら、管理者までお問い合わせください。";
   $("#announcementText").textContent=state.settings?.announcement||"";
   $("#announcementBox").classList.toggle("hidden",!state.settings?.announcement);
   $("#monthLabel").textContent=monthLabel(state.month); $("#deadlineLabel").textContent=state.settings?.deadline||"設定なし";renderDeadlineCountdown();

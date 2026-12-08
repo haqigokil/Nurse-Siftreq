@@ -167,7 +167,7 @@ function renderDashboard(data){
   dashboardData=data;dashboardMonth=data.month;
   const summary=window.nurseDashboardData.summarize(data.members,data.requests);
   const rate=summary.registered?`${(summary.submitted/summary.registered*100).toFixed(1)}%`:"0.0%";
-  const cards=[['登録スタッフ',summary.registered,'人','staff','#e9f3fd','#3079b3',''],['申請済み',summary.submitted,'人','done','#e9f7eb','#3b9b59',rate],['未申請',summary.unsubmitted,'人','pending','#fff2e2','#d78b29',''],['総申請数',summary.total,'件','total','#f2eafb','#9a6bbe','']];
+  const cards=[['登録スタッフ',summary.registered,'人','staff','#e9f3fd','#3079b3',''],['申請済み',summary.submitted,'人','done','#e9f7eb','#3b9b59',rate],['未申請',summary.unsubmitted,'人','pending','#EFF6FF','#2563EB',''],['総申請数',summary.total,'件','total','#f2eafb','#9a6bbe','']];
   $('#dashboardKpis').innerHTML=cards.map(([label,n,unit,icon,bg,color,note])=>`<div class="dashboard-kpi" style="--kpi-bg:${bg};--kpi-color:${color}"><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kpiIcons[icon]}</svg></span><div><span class="kpi-label">${label}</span><strong>${n}</strong><small>${unit}</small><span class="kpi-rate">${note}</span></div></div>`).join('');
   const months=new Set(data.months||[]);months.add(data.month);months.add(data.settings.requestMonth);
   const [year,month]=data.settings.requestMonth.split('-').map(Number);
