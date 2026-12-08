@@ -142,3 +142,11 @@
   body.staff-page #requestArea #calendar .month-block{margin:0!important}
   body.staff-page #requestArea .calendar-card .legend{margin-top:16px}
 }
+
+/* Phones: request-type buttons stack the icon above the label inside the same button (2026-12-09). */
+@media (max-width:599px){
+  body.staff-page #requestArea #typeButtons{gap:8px}
+  body.staff-page #requestArea #typeButtons .type-btn{flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:10px 4px 9px;min-height:76px}
+  body.staff-page #requestArea #typeButtons .type-btn .tic{width:32px;height:32px;font-size:16px;border-radius:10px;margin:0}
+  body.staff-page #requestArea #typeButtons .type-btn .type-label{font-size:12.5px;line-height:1.2;white-space:nowrap}
+}
