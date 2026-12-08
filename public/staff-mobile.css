@@ -2,30 +2,30 @@
 @media (max-width:900px){
   body.staff-page #requestArea{padding-bottom:96px}
   body.staff-page main.main:has(>#requestArea:not(.hidden)){padding-bottom:8px}
-  body.staff-page #requestArea .card{border-radius:22px;padding:18px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(120,78,40,.07)}
+  body.staff-page #requestArea .card{border-radius:22px;padding:18px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(29,78,216,.07)}
   body.staff-page #requestArea .section-title{font-size:18px;gap:10px}
   body.staff-page #requestArea .section-title .no{width:28px;height:28px;font-size:14px;border-radius:9px}
   body.staff-page #requestArea .helper{font-size:13.5px;line-height:1.65;margin:8px 0 12px}
 
   /* ヘッダー：オレンジのプロフィールカード */
-  body.staff-page #requestArea .topbar{background:linear-gradient(135deg,#f6a356 0%,#e97b2d 100%);border:0;border-radius:24px 24px 0 0;padding:18px 16px 16px;margin-bottom:0;box-shadow:none;color:#fff}
+  body.staff-page #requestArea .topbar{background:linear-gradient(135deg,#2563EB 0%,#2563EB 100%);border:0;border-radius:24px 24px 0 0;padding:18px 16px 16px;margin-bottom:0;box-shadow:none;color:#fff}
   body.staff-page #requestArea .topbar .user-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
   body.staff-page #requestArea .profile-badge{background:transparent;border:0;box-shadow:none;padding:0;gap:12px;min-width:0}
-  body.staff-page #requestArea .profile-badge .avatar{width:48px;height:48px;font-size:21px;background:#fff;color:#e97b2d;box-shadow:0 4px 12px rgba(120,50,0,.18)}
+  body.staff-page #requestArea .profile-badge .avatar{width:48px;height:48px;font-size:21px;background:#fff;color:#2563EB;box-shadow:0 4px 12px rgba(30,41,59,.18)}
   body.staff-page #requestArea .profile-status{color:rgba(255,255,255,.9);font-size:12px}
   body.staff-page #requestArea .profile-status span{color:#c8f5b8}
   body.staff-page #requestArea #staffHeading{color:#fff;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.staff-page #requestArea .logout{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:9px 15px;font-size:13px;min-height:0;box-shadow:none;flex:0 0 auto}
 
   /* 対象月・締切・申請数：ひとつのカードにまとめる */
-  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #f0e2d3;border-top:0;border-radius:0 0 24px 24px;margin:0 0 16px;padding:4px 0;box-shadow:0 10px 24px rgba(120,78,40,.09)}
+  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 24px 24px;margin:0 0 16px;padding:4px 0;box-shadow:0 10px 24px rgba(29,78,216,.09)}
   body.staff-page #requestArea .stats-row .stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 8px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px}
-  body.staff-page #requestArea .stats-row .stat+.stat{border-left:1px solid #f1e6da}
-  body.staff-page #requestArea .stats-row .stat-label{font-size:11.5px;gap:6px;color:#8b7465;margin:0;justify-content:center}
+  body.staff-page #requestArea .stats-row .stat+.stat{border-left:1px solid #E2E8F0}
+  body.staff-page #requestArea .stats-row .stat-label{font-size:11.5px;gap:6px;color:#64748B;margin:0;justify-content:center}
   body.staff-page #requestArea .stats-row .staff-stat-frame{width:24px;height:24px;border-radius:8px}
   body.staff-page #requestArea .stats-row .staff-stat-frame .stat-icon{width:15px;height:15px}
   body.staff-page #requestArea .stats-row strong{font-size:13.5px;line-height:1.35;margin:0}
-  body.staff-page #requestArea .stats-row #requestCount{font-size:24px;line-height:1.1;color:#e97b2d}
+  body.staff-page #requestArea .stats-row #requestCount{font-size:24px;line-height:1.1;color:#2563EB}
   body.staff-page #requestArea .stats-row .deadline-countdown{margin-top:2px;font-size:11.5px;padding:2px 8px}
 
   /* お知らせ */
@@ -43,7 +43,7 @@
   /* カレンダー：正方形に近いセルで一画面に収める */
   body.staff-page #requestArea .calendar-card{padding:16px 12px}
   body.staff-page #requestArea #calendar .month-block+.month-block{margin-top:18px}
-  body.staff-page #requestArea #calendar .month-head{position:sticky;top:8px;z-index:3;margin:12px 0 8px;padding:10px 14px;border-radius:14px;background:rgba(255,250,244,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(120,78,40,.08)}
+  body.staff-page #requestArea #calendar .month-head{position:sticky;top:8px;z-index:3;margin:12px 0 8px;padding:10px 14px;border-radius:14px;background:rgba(248,250,252,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(29,78,216,.08)}
   body.staff-page #requestArea #calendar .month-head b{font-size:16px}
   body.staff-page #requestArea #calendar .month-head span{font-size:12.5px}
   body.staff-page #requestArea #calendar .week-head{gap:5px;margin:0 0 6px;font-size:12px}
@@ -51,7 +51,7 @@
   body.staff-page #requestArea #calendar .calendar .day{min-height:0;aspect-ratio:1/1.3;padding:0;border-radius:12px;border-width:1px}
   body.staff-page #requestArea #calendar .calendar .day.empty{aspect-ratio:1/1.3}
   body.staff-page #requestArea #calendar .calendar .day .num{top:48%;font-size:17px}
-  body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:2px;top:2px;font-size:8.5px;line-height:12px;padding:0 3px;border-radius:7px;background:rgba(233,123,45,.14);color:#b65a17;font-weight:700}
+  body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:2px;top:2px;font-size:8.5px;line-height:12px;padding:0 3px;border-radius:7px;background:rgba(37,99,235,.14);color:#1D4ED8;font-weight:700}
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 4px 10px color-mix(in srgb,var(--request-accent) 40%,transparent)}
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .num{color:#fff}
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .count{background:rgba(255,255,255,.28);color:#fff}
@@ -64,7 +64,7 @@
   body.staff-page #requestArea .request-pill{font-size:13px;padding:6px 11px;border-radius:999px}
 
   /* 下部の保存バー */
-  body.staff-page #requestArea .save-bar{border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(120,78,40,.10)}
+  body.staff-page #requestArea .save-bar{border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(29,78,216,.10)}
 }
 @media (max-width:360px){
   body.staff-page #requestArea .stats-row .stat{padding:10px 5px}
@@ -81,31 +81,31 @@
 /* スタッフ画面：PC用デザイン（スマホ版と同じ見た目＋2カラム） */
 @media (min-width:901px){
   body.staff-page #requestArea{padding-bottom:24px}
-  body.staff-page #requestArea .card{border-radius:24px;box-shadow:0 8px 24px rgba(120,78,40,.07)}
+  body.staff-page #requestArea .card{border-radius:24px;box-shadow:0 8px 24px rgba(29,78,216,.07)}
 
   /* ヘッダー＋ステータスを1枚のカードに */
-  body.staff-page #requestArea .topbar{background:linear-gradient(135deg,#f6a356 0%,#e97b2d 100%);border:0;border-radius:26px 26px 0 0;padding:22px 26px;margin-bottom:0;box-shadow:none;color:#fff}
+  body.staff-page #requestArea .topbar{background:linear-gradient(135deg,#2563EB 0%,#2563EB 100%);border:0;border-radius:26px 26px 0 0;padding:22px 26px;margin-bottom:0;box-shadow:none;color:#fff}
   body.staff-page #requestArea .topbar .user-chip{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
   body.staff-page #requestArea .profile-badge{background:transparent;border:0;box-shadow:none;padding:0;gap:14px}
-  body.staff-page #requestArea .profile-badge .avatar{width:54px;height:54px;font-size:23px;background:#fff;color:#e97b2d;box-shadow:0 4px 12px rgba(120,50,0,.18)}
+  body.staff-page #requestArea .profile-badge .avatar{width:54px;height:54px;font-size:23px;background:#fff;color:#2563EB;box-shadow:0 4px 12px rgba(30,41,59,.18)}
   body.staff-page #requestArea .profile-status{color:rgba(255,255,255,.9);font-size:12.5px}
   body.staff-page #requestArea .profile-status span{color:#c8f5b8}
   body.staff-page #requestArea #staffHeading{color:#fff;font-size:23px}
   body.staff-page #requestArea .logout{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:10px 20px;box-shadow:none}
   body.staff-page #requestArea .logout:hover{background:rgba(255,255,255,.3)}
-  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #f0e2d3;border-top:0;border-radius:0 0 26px 26px;margin:0 0 18px;padding:6px 0;box-shadow:0 10px 26px rgba(120,78,40,.09)}
+  body.staff-page #requestArea .stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 26px 26px;margin:0 0 18px;padding:6px 0;box-shadow:0 10px 26px rgba(29,78,216,.09)}
   body.staff-page #requestArea .stats-row .stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:18px 20px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px}
   body.staff-page #requestArea .stats-row .stat-label{justify-content:center;margin:0}
   body.staff-page #requestArea .stats-row strong{margin:0}
   body.staff-page #requestArea .stats-row .deadline-countdown{margin:0}
-  body.staff-page #requestArea .stats-row .stat+.stat{border-left:1px solid #f1e6da}
+  body.staff-page #requestArea .stats-row .stat+.stat{border-left:1px solid #E2E8F0}
   body.staff-page #requestArea .stats-row strong{font-size:18px}
-  body.staff-page #requestArea .stats-row #requestCount{font-size:28px;color:#e97b2d}
+  body.staff-page #requestArea .stats-row #requestCount{font-size:28px;color:#2563EB}
 
   /* 選択中の日付は色で塗りつぶす（スマホ版と同じ） */
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S){background:var(--request-accent)!important;border-color:var(--request-accent);box-shadow:0 5px 12px color-mix(in srgb,var(--request-accent) 38%,transparent)}
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .num{color:#fff}
-  body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:5px;top:5px;font-size:10px;line-height:15px;padding:0 5px;border-radius:8px;background:rgba(233,123,45,.14);color:#b65a17;font-weight:700}
+  body.staff-page #requestArea #calendar .day .count{position:absolute;left:auto;right:5px;top:5px;font-size:10px;line-height:15px;padding:0 5px;border-radius:8px;background:rgba(37,99,235,.14);color:#1D4ED8;font-weight:700}
   body.staff-page #requestArea #calendar .day:is(.code-Y,.code-U,.code-F,.code-S) .count{background:rgba(255,255,255,.28);color:#fff}
   body.staff-page #requestArea #calendar .day .code{left:50%;right:auto;bottom:6px;transform:translateX(-50%);width:auto;height:auto;padding:0 7px;background:rgba(255,255,255,.95)!important;color:var(--request-accent);font-size:11px;line-height:17px;border-radius:7px;font-weight:800}
   body.staff-page #requestArea #calendar .calendar .day{min-height:0;aspect-ratio:1/.86;padding:0;border-radius:14px;border-width:1px}

@@ -142,7 +142,7 @@ $("#saveAnnouncementBtn").addEventListener("click",async()=>{
 function syncRequestSwitch(){ $("#requestSwitchStatus").textContent=$("#setOpen").checked?"受付中":"受付停止中"; }
 $("#setOpen").addEventListener("change",syncRequestSwitch);
 
-const ADMIN_SESSION_KEY="kaigo_admin_session";
+const ADMIN_SESSION_KEY="nurse_admin_session";
 async function startAdmin(){await loadState();$("#adminArea").classList.remove("hidden");$("#adminNav").classList.remove("hidden");showView("dashboard");}
 window.adminPortal={async open(pin){adminToken="";try{const session=await api("/api/admin/login",{adminPin:pin});adminToken=session.token;sessionStorage.setItem(ADMIN_SESSION_KEY,JSON.stringify({token:session.token,expiresAt:session.expiresAt}));await startAdmin();}catch(e){adminToken="";state=null;sessionStorage.removeItem(ADMIN_SESSION_KEY);throw e;}},
 async resume(){let saved=null;try{saved=JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY)||"null");}catch{}
@@ -165,9 +165,9 @@ function historyTime(raw){
 }
 function renderDashboard(data){
   dashboardData=data;dashboardMonth=data.month;
-  const summary=window.kaigoDashboardData.summarize(data.members,data.requests);
+  const summary=window.nurseDashboardData.summarize(data.members,data.requests);
   const rate=summary.registered?`${(summary.submitted/summary.registered*100).toFixed(1)}%`:"0.0%";
-  const cards=[['登録スタッフ',summary.registered,'人','staff','#e9f3fd','#3079b3',''],['申請済み',summary.submitted,'人','done','#e9f7eb','#3b9b59',rate],['未申請',summary.unsubmitted,'人','pending','#fff2e2','#d78b29',''],['総申請数',summary.total,'件','total','#f2eafb','#9a6bbe','']];
+  const cards=[['登録スタッフ',summary.registered,'人','staff','#e9f3fd','#3079b3',''],['申請済み',summary.submitted,'人','done','#e9f7eb','#3b9b59',rate],['未申請',summary.unsubmitted,'人','pending','#EFF6FF','#2563EB',''],['総申請数',summary.total,'件','total','#f2eafb','#9a6bbe','']];
   $('#dashboardKpis').innerHTML=cards.map(([label,n,unit,icon,bg,color,note])=>`<div class="dashboard-kpi" style="--kpi-bg:${bg};--kpi-color:${color}"><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kpiIcons[icon]}</svg></span><div><span class="kpi-label">${label}</span><strong>${n}</strong><small>${unit}</small><span class="kpi-rate">${note}</span></div></div>`).join('');
   const months=new Set(data.months||[]);months.add(data.month);months.add(data.settings.requestMonth);
   const [year,month]=data.settings.requestMonth.split('-').map(Number);
@@ -178,10 +178,10 @@ function renderDashboard(data){
   const status=!current?'受付対象月外':expired?'締切済み':open?'受付中':'受付停止中';
   const statusBox=$('#dashboardStatus');statusBox.classList.toggle('closed',!open);
   statusBox.textContent=status;statusBox.setAttribute('aria-label',`受付状況：${status}`);
-  $('#dashboardDeadline').textContent=window.kaigoDashboardData.deadlineLabel(data.settings.deadline,current);
+  $('#dashboardDeadline').textContent=window.nurseDashboardData.deadlineLabel(data.settings.deadline,current);
   $('#dashboardPeriod').textContent=`表示期間：${monthLabel(data.month)} ・ 集計は有効なスタッフのみ（申請済み＝1件以上の保存済み希望）`;
   $('#dashboardTopDates').innerHTML=summary.topDates.length?summary.topDates.map((d,i)=>`<li><span class="rank">${i+1}</span><span>${escapeHtml(dashboardDate(d.date))}</span><span class="rank-count">${d.count}人</span></li>`).join(''):'<li class="dashboard-empty">休み・有休の申請はまだありません。</li>';
-  const staffRanking=window.kaigoDashboardData.topLeaveStaff(data.members,data.requests).slice(0,7);
+  const staffRanking=window.nurseDashboardData.topLeaveStaff(data.members,data.requests).slice(0,7);
   $('#dashboardTopStaff').innerHTML=staffRanking.length?staffRanking.map((s,i)=>`<li><span class="rank">${i+1}</span><span class="staff-ranking-person"><span class="history-avatar" aria-hidden="true">${escapeHtml(Array.from(s.name)[0]||'')}</span><b>${escapeHtml(s.name)}</b></span><span class="rank-count">${s.count}日</span></li>`).join(''):'<li class="dashboard-empty">休み・有休の申請はまだありません。</li>';
   const bars=Object.entries(summary.byCode);if(summary.other)bars.push(['other',summary.other]);
   const max=Math.max(1,...bars.map(([,n])=>n));
