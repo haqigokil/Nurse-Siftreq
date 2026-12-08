@@ -1,0 +1,22 @@
+/* 管理画面：スタッフ画面と同じ見た目にそろえる（表示のみ） */
+@media (min-width:901px){
+  /* オレンジのヘッダー */
+  #adminDashboard .main>.topbar{background:linear-gradient(135deg,#f6a356 0%,#e97b2d 100%);border:0;border-radius:26px;padding:24px 28px;box-shadow:0 10px 26px rgba(200,100,30,.18);color:#fff;align-items:center}
+  #adminDashboard .main>.topbar .eyebrow{color:rgba(255,255,255,.85);letter-spacing:.12em}
+  #adminDashboard .main>.topbar h1{color:#fff;margin:4px 0 2px}
+  #adminDashboard .main>.topbar p{color:rgba(255,255,255,.92);margin:0}
+  #adminDashboard .main>.topbar #adminExit{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:10px 20px;box-shadow:none;font-size:13px}
+  #adminDashboard .main>.topbar #adminExit:hover{background:rgba(255,255,255,.3)}
+
+  /* ヘッダーとステータスを1枚のカードに（ダッシュボード・履歴以外） */
+  #adminDashboard:not(.overview-view) .main>.topbar{border-radius:26px 26px 0 0;margin-bottom:0;box-shadow:none}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:#fff;border:1px solid #f0e2d3;border-top:0;border-radius:0 0 26px 26px;margin:0 0 20px;padding:6px 0;box-shadow:0 10px 26px rgba(120,78,40,.09)}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row .stat{background:transparent;border:0;box-shadow:none;border-radius:0;padding:16px 20px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row .stat+.stat{border-left:1px solid #f1e6da}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row .stat-label{justify-content:center;margin:0;color:#8b7465}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row strong{margin:0;font-size:18px;line-height:1.35}
+  #adminDashboard:not(.overview-view) #adminArea>.stats-row .stat:nth-child(n+2) strong{font-size:28px;line-height:1.1;color:#e97b2d}
+
+  /* カードの角と影をスタッフ画面と同じに */
+  #adminDashboard .admin-panel.card,#adminDashboard .dashboard-card,#adminDashboard .dashboard-kpis>*{border-radius:24px;box-shadow:0 8px 24px rgba(120,78,40,.07)}
+}
