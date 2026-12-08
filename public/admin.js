@@ -153,7 +153,7 @@ close(){sessionStorage.removeItem(ADMIN_SESSION_KEY);dashboardRequest++;dashboar
 // Dashboard rendering. Aggregate data comes from the authenticated state endpoint.
 
 const dashboardLabels={Y:"休み",U:"有休",F:"日勤",S:"半日",K:"研修"};
-const dashboardColors={Y:"#ef9292",U:"#74c995",F:"#8dbdea",S:"#bd94e4",K:"#5fb3a8"};
+const dashboardColors={Y:"#79a96b",U:"#efb54d",F:"#5b98d2",S:"#d3709f",K:"#8b7fd6"};
 const kpiIcons={staff:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/>',done:'<path d="m5 12 4 4L19 6"/>',pending:'<circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/>',total:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 3h4"/>'};
 function dashboardDate(ds){
   const date=new Date(`${ds}T00:00:00+09:00`);
@@ -168,7 +168,7 @@ function renderDashboard(data){
   const summary=window.nurseDashboardData.summarize(data.members,data.requests);
   const rate=summary.registered?`${(summary.submitted/summary.registered*100).toFixed(1)}%`:"0.0%";
   const cards=[['登録スタッフ',summary.registered,'人','staff','#e9f3fd','#3079b3',''],['申請済み',summary.submitted,'人','done','#e9f7eb','#3b9b59',rate],['未申請',summary.unsubmitted,'人','pending','#EFF6FF','#2563EB',''],['総申請数',summary.total,'件','total','#f2eafb','#9a6bbe','']];
-  $('#dashboardKpis').innerHTML=cards.map(([label,n,unit,icon,bg,color,note])=>`<div class="dashboard-kpi" style="--kpi-bg:${bg};--kpi-color:${color}"><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kpiIcons[icon]}</svg></span><div><span class="kpi-label">${label}</span><strong>${n}</strong><small>${unit}</small><span class="kpi-rate">${note}</span></div></div>`).join('');
+  $('#dashboardKpis').innerHTML=cards.map(([label,n,unit,icon,bg,color,note])=>`<div class="dashboard-kpi" style="--kpi-bg:${bg};--kpi-color:${color}"><div><span class="kpi-label"><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${kpiIcons[icon]}</svg></span>${label}</span><strong>${n}</strong><small>${unit}</small><span class="kpi-rate">${note}</span></div></div>`).join('');
   const months=new Set(data.months||[]);months.add(data.month);months.add(data.settings.requestMonth);
   const [year,month]=data.settings.requestMonth.split('-').map(Number);
   for(let i=-12;i<=3;i++){const d=new Date(Date.UTC(year,month-1+i,1));months.add(d.toISOString().slice(0,7));}
