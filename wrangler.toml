@@ -3,10 +3,10 @@ pages_build_output_dir = "./public"
 compatibility_date = "2026-10-26"
 
 # Separate database for the nurse site. Never point this at kaigo-siftreq-db.
-# Replace database_id with the id printed by: npx wrangler d1 create nurse-siftreq-db
+# Created 2026-12-08 with: npx wrangler d1 create nurse-siftreq-db
 [[d1_databases]]
 binding = "DB"
 database_name = "nurse-siftreq-db"
-database_id = "REPLACE_WITH_NURSE_D1_DATABASE_ID"
+database_id = "9372a609-0e32-4367-a4be-1480f0cd846a"
 migrations_dir = "./migrations"
 migrations_table = "member_name_migrations"
