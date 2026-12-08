@@ -8,7 +8,7 @@ async function handleRequest({ request, env }) {
   const month = validMonth(body.month) ? body.month : settings.requestMonth;
   const [periodStart, periodEnd] = requestPeriodBounds(month);
   const members = await env.DB.prepare(
-    "SELECT id, name, active, sort_order, created_at, updated_at FROM members ORDER BY sort_order ASC, name ASC"
+    "SELECT id, name, active, sort_order, created_at, updated_at, (pin_hash <> '') AS pin_set FROM members ORDER BY sort_order ASC, name ASC"
   ).all();
   const requests = await env.DB.prepare(
     `SELECT r.request_date, r.shift_code, m.name

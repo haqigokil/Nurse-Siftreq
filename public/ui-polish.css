@@ -133,3 +133,4 @@ input[type="checkbox"]:not([role="switch"]):disabled{opacity:.5;cursor:not-allow
   .staff-mgr .sm-actions .btn{width:100%}
   .staff-mgr .sm-danger{flex-direction:column;align-items:stretch}
 }
+.staff-mgr .sm-pin-reset{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}.staff-mgr .sm-pin-reset input{width:16px;height:16px;margin:0;accent-color:#2563EB}.staff-mgr .sm-pin-reset label{cursor:pointer}

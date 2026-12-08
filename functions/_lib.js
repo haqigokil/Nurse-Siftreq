@@ -223,7 +223,7 @@ export async function audit(env, actor, action, detail = "") {
   } catch {}
 }
 
-export function defaultMemberCodes(name){return ["Y","U","F",...(["及川","増田"].includes(name)?["S"]:[])];}
+export function defaultMemberCodes(name){return ["Y","U","F"];}
 export async function getMemberCodes(env,member){
  const raw=await getSetting(env,`member_codes:${member.id}`,"");
  if(!raw)return defaultMemberCodes(member.name);

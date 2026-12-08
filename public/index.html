@@ -38,10 +38,16 @@
         <select id="memberName" name="memberName" disabled></select>
       </div>
       <div class="form-group pin-group">
-        <label for="staffPin">PIN</label>
+        <label for="staffPin" id="staffPinLabel">PIN</label>
         <div class="pin-wrapper">
           <input type="password" id="staffPin" name="staffPin" inputmode="numeric" placeholder="PIN（4〜6桁）" autocomplete="current-password" required>
           <button type="button" id="togglePin" aria-label="PINを表示" aria-pressed="false" class="toggle-pin"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="form-group pin-group hidden" id="pinConfirmGroup">
+        <label for="staffPin2">PIN（確認のためもう一度）</label>
+        <div class="pin-wrapper">
+          <input type="password" id="staffPin2" name="staffPin2" inputmode="numeric" placeholder="同じPINをもう一度" autocomplete="new-password">
         </div>
       </div>
       <button type="submit" id="loginBtn" class="login-btn" disabled>ログイン</button>
@@ -159,7 +165,7 @@
       <div class="sm-section">
         <div class="sm-section-title">ログイン</div>
         <div class="sm-grid">
-          <label class="sm-field sm-field-wide">新しいPIN<input id="memberEditPin" type="password" placeholder="変更時のみ入力（4桁以上）" inputmode="numeric" autocomplete="new-password"><span class="sm-hint">空欄のままならPINは変更しません。</span></label>
+          <label class="sm-field sm-field-wide">新しいPIN<input id="memberEditPin" type="password" placeholder="変更時のみ入力（4桁以上）" inputmode="numeric" autocomplete="new-password"><span class="sm-hint">空欄のままならPINは変更しません。新規スタッフを空欄で登録すると、初回ログイン時に本人がPINを決めます。</span><span class="sm-pin-reset"><input id="memberEditResetPin" type="checkbox"> <label for="memberEditResetPin">PINをリセット（次回ログイン時に本人が再設定）</label></span><span id="memberPinState" class="sm-hint"></span></label>
           <div class="sm-field">ログイン状態
             <label class="request-switch sm-active-switch"><input id="memberEditActive" type="checkbox" role="switch" checked aria-label="有効（ログイン可）"><span class="switch-track"></span><span id="memberActiveLabel" class="switch-status">有効</span></label>
             <span class="sm-hint">無効にするとログイン・名前の選択・CSV出力の対象外になります。データは残ります。</span>

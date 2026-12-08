@@ -18,7 +18,7 @@ function render(){
   const activeCount=state.members.filter(m=>Number(m.active)===1).length;
   $("#memberCount").textContent=`${state.members.length}名（有効 ${activeCount}名）`;
   for(const m of state.members){
-    const on=Number(m.active)===1,codes=m.allowedCodes||["Y","U","F",...(["及川","増田"].includes(m.name)?["S"]:[])];
+    const on=Number(m.active)===1,codes=m.allowedCodes||["Y","U","F"];
     const b=document.createElement("button");b.type="button";b.className=`sm-item ${on?"":"off"}`;b.setAttribute("role","listitem");b.dataset.name=m.name;
     b.classList.toggle("selected",m.id===selectedMemberId);b.setAttribute("aria-pressed",String(m.id===selectedMemberId));
     const av=document.createElement("span");av.className="sm-avatar";av.textContent=Array.from(m.name.trim())[0]||"?";av.dataset.tone=String(m.id%6);
@@ -28,9 +28,9 @@ function render(){
     const ord=document.createElement("span");ord.className="sm-order";ord.textContent=`#${m.sort_order}`;meta.append(ord);
     for(const c of ["Y","U","F","S"]){if(codes.includes(c)){const t=document.createElement("span");t.className="sm-tag";t.dataset.code=c;t.textContent=({Y:"休",U:"有",F:"日",S:"半"})[c];meta.append(t);}}
     body.append(nm,meta);
-    const st=document.createElement("span");st.className=`sm-status ${on?"on":"off"}`;st.textContent=on?"有効":"無効";
+    const st=document.createElement("span");st.className=`sm-status ${on?"on":"off"}`;st.textContent=on?(Number(m.pin_set)===1?"有効":"PIN未設定"):"無効";
     b.append(av,body,st);
-    b.onclick=()=>{selectedMemberId=m.id;chips.querySelectorAll("button").forEach(chip=>{const active=chip===b;chip.classList.toggle("selected",active);chip.setAttribute("aria-pressed",String(active))});$("#memberEditName").value=m.name;$("#memberEditPin").value="";$("#memberEditOrder").value=m.sort_order;$("#memberEditActive").checked=on;document.querySelectorAll(".member-code").forEach(cb=>cb.checked=codes.includes(cb.value));msg($("#memberMsg"),"");syncMemberDanger();if(matchMedia("(max-width:900px)").matches)$(".sm-editor").scrollIntoView({behavior:"smooth",block:"start"});};
+    b.onclick=()=>{selectedMemberId=m.id;chips.querySelectorAll("button").forEach(chip=>{const active=chip===b;chip.classList.toggle("selected",active);chip.setAttribute("aria-pressed",String(active))});$("#memberEditName").value=m.name;$("#memberPinState").textContent=Number(m.pin_set)===1?"PIN設定済み":"PIN未設定：本人が初回ログイン時に設定します。";$("#memberEditPin").value="";$("#memberEditResetPin").checked=false;$("#memberEditOrder").value=m.sort_order;$("#memberEditActive").checked=on;document.querySelectorAll(".member-code").forEach(cb=>cb.checked=codes.includes(cb.value));msg($("#memberMsg"),"");syncMemberDanger();if(matchMedia("(max-width:900px)").matches)$(".sm-editor").scrollIntoView({behavior:"smooth",block:"start"});};
     chips.appendChild(b);
   }
   filterMembers();
@@ -47,7 +47,7 @@ function renderMatrix(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function saveSettings(){try{const allowedCodes=["Y","U","F","S"];await api("/api/admin/settings",{adminToken,requestMonth:$("#setMonth").value,deadline:$("#setDeadline").value,maxYRequests:Number(state.settings.maxYRequests||0),requestsOpen:$("#setOpen").checked,allowedCodes});msg($("#settingsMsg"),"保存しました。",true);const draft=$("#setAnnouncement").value;await loadState();$("#setAnnouncement").value=draft;}catch(e){msg($("#settingsMsg"),e.message)}}
-async function saveMember(){try{await api("/api/admin/member",{adminToken,allowedCodes:[...document.querySelectorAll(".member-code:checked")].map(cb=>cb.value),name:$("#memberEditName").value,pin:$("#memberEditPin").value,sortOrder:Number($("#memberEditOrder").value||100),active:$("#memberEditActive").checked});msg($("#memberMsg"),"保存しました。",true);await loadState()}catch(e){msg($("#memberMsg"),e.message)}}
+async function saveMember(){try{await api("/api/admin/member",{adminToken,allowedCodes:[...document.querySelectorAll(".member-code:checked")].map(cb=>cb.value),name:$("#memberEditName").value,pin:$("#memberEditPin").value,resetPin:$("#memberEditResetPin").checked&&!$("#memberEditPin").value,sortOrder:Number($("#memberEditOrder").value||100),active:$("#memberEditActive").checked});msg($("#memberMsg"),"保存しました。",true);await loadState()}catch(e){msg($("#memberMsg"),e.message)}}
 async function exportCsv(){try{const res=await fetch("/api/admin/export",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({adminToken,month:currentRequestView().month})});if(!res.ok){const t=await res.text();if(res.status===401)sessionExpired(t);throw new Error(t);}const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`request_template_${currentRequestView().month.replace('-','_')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){if(adminToken)alert(e.message)}}
 $("#saveSettingsBtn").addEventListener("click",saveSettings);$("#memberSaveBtn").addEventListener("click",saveMember);$("#exportBtn").addEventListener("click",exportCsv);
 
@@ -109,7 +109,7 @@ $("#memberSearch").addEventListener("input",filterMembers);
 $("#memberNewBtn").addEventListener("click",()=>{
  selectedMemberId=null;
  document.querySelectorAll("#memberChips button").forEach(chip=>{chip.classList.remove("selected");chip.setAttribute("aria-pressed","false");});
- $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
+ $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditResetPin").checked=false;$("#memberPinState").textContent="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
  document.querySelectorAll(".member-code").forEach(cb=>cb.checked=cb.value!=="S");
  msg($("#memberMsg"),"");syncMemberDanger();$("#memberEditName").focus();
 });
@@ -127,7 +127,7 @@ $("#memberDeleteOk").addEventListener("click",async()=>{
   const res=await api("/api/admin/member-delete",{adminToken,id:m.id,confirmName:$("#memberDeleteConfirm").value.trim()});
   $("#memberDeleteDialog").close();
   selectedMemberId=null;requestView=null;
-  $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
+  $("#memberEditName").value="";$("#memberEditPin").value="";$("#memberEditResetPin").checked=false;$("#memberPinState").textContent="";$("#memberEditOrder").value=100;$("#memberEditActive").checked=true;
   await loadState();
   msg($("#memberMsg"),`${res.name} を削除しました（希望 ${res.deletedRequests}件も削除）。`,true);
  }catch(e){msg($("#memberDeleteMsg"),e.message);}
@@ -148,7 +148,7 @@ window.adminPortal={async open(pin){adminToken="";try{const session=await api("/
 async resume(){let saved=null;try{saved=JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY)||"null");}catch{}
  if(!saved?.token||!(Number(saved.expiresAt)>Date.now())){sessionStorage.removeItem(ADMIN_SESSION_KEY);return false;}
  adminToken=saved.token;try{await startAdmin();return true;}catch(e){adminToken="";state=null;sessionStorage.removeItem(ADMIN_SESSION_KEY);return false;}},
-close(){sessionStorage.removeItem(ADMIN_SESSION_KEY);dashboardRequest++;dashboardLoading=false;document.querySelectorAll(".dashboard-panel").forEach(p=>p.removeAttribute("aria-busy"));dashboardData=null;dashboardMonth="";$("#dashboardActivity").replaceChildren();$("#historyActivity").replaceChildren();adminToken="";state=null;selectedMemberId=null;requestView=null;requestViewLoading++;$("#adminArea").classList.add("hidden");$("#adminNav").classList.add("hidden");$("#memberEditPin").value="";}};
+close(){sessionStorage.removeItem(ADMIN_SESSION_KEY);dashboardRequest++;dashboardLoading=false;document.querySelectorAll(".dashboard-panel").forEach(p=>p.removeAttribute("aria-busy"));dashboardData=null;dashboardMonth="";$("#dashboardActivity").replaceChildren();$("#historyActivity").replaceChildren();adminToken="";state=null;selectedMemberId=null;requestView=null;requestViewLoading++;$("#adminArea").classList.add("hidden");$("#adminNav").classList.add("hidden");$("#memberEditPin").value="";$("#memberEditResetPin").checked=false;$("#memberPinState").textContent="";}};
 
 // Dashboard rendering. Aggregate data comes from the authenticated state endpoint.
 

@@ -12,7 +12,8 @@ export async function onRequestPost({ request, env }) {
   if (!name) return json({ ok: false, error: "名前を入力してください。" }, 400);
 
   const existing = await env.DB.prepare("SELECT id, pin_hash FROM members WHERE name = ?").bind(name).first();
-  if (!existing && pin.length < 4) return json({ ok: false, error: "新規メンバーのPINは4桁以上にしてください。" }, 400);
+  const resetPin = body.resetPin === true;
+  if (pin && pin.length < 4) return json({ ok: false, error: "PINは4桁以上にしてください。" }, 400);
 
   if (existing) {
     if (pin) {
@@ -20,12 +21,17 @@ export async function onRequestPost({ request, env }) {
       const hash = await makeStaffPinHash(env, name, pin);
       await env.DB.prepare("UPDATE members SET pin_hash=?, active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
         .bind(hash, active, sortOrder, existing.id).run();
+    } else if (resetPin) {
+      // Empty PIN: the member chooses a new one at their next login.
+      await env.DB.prepare("UPDATE members SET pin_hash='', active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
+        .bind(active, sortOrder, existing.id).run();
     } else {
       await env.DB.prepare("UPDATE members SET active=?, sort_order=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")
         .bind(active, sortOrder, existing.id).run();
     }
   } else {
-    const hash = await makeStaffPinHash(env, name, pin);
+    // Without a PIN the member chooses one at their first login.
+    const hash = pin ? await makeStaffPinHash(env, name, pin) : "";
     await env.DB.prepare("INSERT INTO members(name, pin_hash, active, sort_order) VALUES(?, ?, ?, ?)")
       .bind(name, hash, active, sortOrder).run();
   }

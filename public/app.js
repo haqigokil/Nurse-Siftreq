@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 const loginHelpHTML=$("#staffHelp").innerHTML;
 let savedSnapshot="", saving=false;
+let pinSetupNames=new Set();
 const labels={Y:"休み",U:"有休",F:"日勤",S:"半日"};
 const snapshot=()=>JSON.stringify([...state.requests].sort());
 const state = { name:"", token:"", month:"", settings:null, selectedCode:"Y", allowedCodes:["Y","U","F"], leaveCounts:{}, requests:new Map() };
@@ -35,7 +36,7 @@ async function api(path, payload) {
 
   if (!res.ok || !data || data.ok === false) {
     const err = new Error(data?.detail ? `${data.error || "サーバーエラー"}：${data.detail}` : (data?.error || `HTTP ${res.status}`));
-    err.status = res.status; err.sessionExpired = Boolean(data?.sessionExpired);
+    err.status = res.status; err.sessionExpired = Boolean(data?.sessionExpired); err.data = data;
     throw err;
   }
   return data;
@@ -49,6 +50,7 @@ async function loadMembers(){
   try{
     const data=await api("/api/bootstrap",{});
     state.settings=data.settings;
+    pinSetupNames=new Set(data.pinSetup||[]);
     state.month=data.settings.requestMonth;
 
     const select=$("#memberName");
@@ -82,7 +84,7 @@ function enterStaffArea(data){
   if(data.staffToken){state.token=data.staffToken;sessionStorage.setItem(STAFF_SESSION_KEY,JSON.stringify({token:data.staffToken,expiresAt:data.expiresAt}));}
   const name=data.member;
   state.leaveCounts=data.leaveCounts||{}; state.name=name; state.settings=data.settings; state.month=data.month;
-  state.allowedCodes=data.allowedCodes||["Y","U","F",...(["及川","増田"].includes(name)?["S"]:[])];
+  state.allowedCodes=data.allowedCodes||["Y","U","F"];
   state.requests=new Map(data.requests.map(r=>[r.request_date,r.shift_code]));
   savedSnapshot=snapshot();
   $("#loginScene").classList.add("hidden");document.body.classList.remove("is-login");$("#staffPin").value=""; $("#requestArea").classList.remove("hidden"); renderAll();
@@ -117,6 +119,14 @@ async function login(){
     }
     sessionStorage.removeItem("nurse_admin_pin");
     window.adminPortal.close();
+    if(pinSetupNames.has(name)){
+      const pin2=$("#staffPin2").value.trim();
+      if(!/^\d{4,6}$/.test(pin)){ msg($("#loginMsg"),"PINは4〜6桁の数字で入力してください。"); return; }
+      if(pin!==pin2){ msg($("#loginMsg"),"確認用PINが一致しません。"); return; }
+      try{ await api("/api/staff/set-pin",{name,pin}); }
+      catch(e){ if(e.data?.pinAlreadySet){ pinSetupNames.delete(name); updatePinSetupMode(); } throw e; }
+      pinSetupNames.delete(name);
+    }
     const data=await api("/api/staff/load",{name,pin,month:state.month});
     enterStaffArea(data);
   }catch(e){ msg($("#loginMsg"),e.message); }finally{loginPending=false;$("#loginBtn").disabled=false;}
@@ -211,12 +221,24 @@ window.addEventListener("beforeunload",e=>{if(state.name&&snapshot()!==savedSnap
 window.addEventListener("DOMContentLoaded",async()=>{await loadMembers();await restoreSession();});
 
 $("#togglePin").addEventListener("click",()=>{const input=$("#staffPin"),visible=input.type==="password";input.type=visible?"text":"password";$("#togglePin").setAttribute("aria-label",visible?"PINを隠す":"PINを表示");$("#togglePin").setAttribute("aria-pressed",String(visible));});
+function updatePinSetupMode(){
+  const setup=pinSetupNames.has($("#memberName").value);
+  $("#pinConfirmGroup").classList.toggle("hidden",!setup);
+  $("#staffPin2").required=setup;
+  $("#staffPinLabel").textContent=setup?"新しいPIN（4〜6桁の数字）":"PIN";
+  $("#staffPin").setAttribute("autocomplete",setup?"new-password":"current-password");
+  $("#loginBtn").textContent=setup?"PINを設定してログイン":"ログイン";
+  return setup;
+}
 function resetLoginInput(){
+  $("#staffPin2").value="";
+  const setup=updatePinSetupMode();
+  if(setup){ msg($("#loginMsg"),"初めてのログインです。ご自身で使うPINを決めて、2回入力してください。",true); }
   $("#staffPin").value="";
   $("#staffPin").type="password";
   $("#togglePin").setAttribute("aria-label","PINを表示");
   $("#togglePin").setAttribute("aria-pressed","false");
-  msg($("#loginMsg"),"");
+  if(!pinSetupNames.has($("#memberName").value)) msg($("#loginMsg"),"");
 }
 $("#memberName").addEventListener("change",resetLoginInput);
 $("#logoutBtn").addEventListener("click",()=>{if(!state.name)resetLoginInput();});
