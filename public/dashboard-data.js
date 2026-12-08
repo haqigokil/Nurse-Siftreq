@@ -29,5 +29,5 @@
  for(const r of requests){if(!active.has(r.name)||!['Y','U'].includes(r.shift_code))continue;if(!dates.has(r.name))dates.set(r.name,new Set());dates.get(r.name).add(r.request_date);}
  return [...dates].map(([name,days])=>({name,count:days.size})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'));
 }
-root.kaigoDashboardData={summarize,deadlineLabel,topLeaveStaff};
+root.nurseDashboardData={summarize,deadlineLabel,topLeaveStaff};
 })(typeof window==='undefined'?globalThis:window);

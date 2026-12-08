@@ -11,5 +11,5 @@
     const days=Math.round((end-today)/86400000);
     return {days,text:days<0?'締切済み':days===0?'本日締切':`あと${days}日`,tone:days<0?'expired':days<=3?'urgent':'normal',label:days<0?'希望受付の締切を過ぎています。':days===0?'本日23時59分まで受け付けます（日本時間）。':`締切まであと${days}日（日本時間）。`};
   }
-  root.kaigoDeadline={countdown};
+  root.nurseDeadline={countdown};
 })(typeof window==='undefined'?globalThis:window);

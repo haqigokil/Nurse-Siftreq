@@ -69,7 +69,7 @@ async function loadMembers(){
   }
 }
 
-const STAFF_SESSION_KEY="kaigo_staff_session";
+const STAFF_SESSION_KEY="nurse_staff_session";
 function readStaffSession(){try{const s=JSON.parse(sessionStorage.getItem(STAFF_SESSION_KEY)||"null");if(s?.token&&Number(s.expiresAt)>Date.now())return s;}catch{}sessionStorage.removeItem(STAFF_SESSION_KEY);return null;}
 function showAdminScene(){
   $("#staffPin").value="";
@@ -111,11 +111,11 @@ async function login(){
   try{
     if(name==="__admin__"){
       await window.adminPortal.open(pin);
-      sessionStorage.removeItem("kaigo_admin_pin");
+      sessionStorage.removeItem("nurse_admin_pin");
       showAdminScene();
       return;
     }
-    sessionStorage.removeItem("kaigo_admin_pin");
+    sessionStorage.removeItem("nurse_admin_pin");
     window.adminPortal.close();
     const data=await api("/api/staff/load",{name,pin,month:state.month});
     enterStaffArea(data);
@@ -187,7 +187,7 @@ function renderAll(){
 function renderDeadlineCountdown(){
   const badge=$('#deadlineCountdown');
   if(!badge)return;
-  const value=window.kaigoDeadline.countdown(state.settings?.deadline);
+  const value=window.nurseDeadline.countdown(state.settings?.deadline);
   badge.classList.toggle('hidden',!value);
   badge.textContent=value?.text||'';
   if(value){badge.dataset.tone=value.tone;badge.setAttribute('aria-label',value.label);badge.title=value.label;}
@@ -221,7 +221,7 @@ function resetLoginInput(){
 $("#memberName").addEventListener("change",resetLoginInput);
 $("#logoutBtn").addEventListener("click",()=>{if(!state.name)resetLoginInput();});
 $("#adminExit").addEventListener("click",resetLoginInput);
-$("#adminExit").addEventListener("click",()=>{sessionStorage.removeItem("kaigo_admin_pin");window.adminPortal.close();$("#adminDashboard").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.remove("is-admin","admin-page");document.body.classList.add("staff-page","is-login");$("#staffPin").value="";history.replaceState(null,"",location.pathname);msg($("#loginMsg"),"");});
+$("#adminExit").addEventListener("click",()=>{sessionStorage.removeItem("nurse_admin_pin");window.adminPortal.close();$("#adminDashboard").classList.add("hidden");$("#loginScene").classList.remove("hidden");document.body.classList.remove("is-admin","admin-page");document.body.classList.add("staff-page","is-login");$("#staffPin").value="";history.replaceState(null,"",location.pathname);msg($("#loginMsg"),"");});
 
 function updateStaffSteps(){
  const has=state.requests.size>0;
