@@ -82,3 +82,25 @@
 #panel-dashboard .dashboard-kpi .kpi-rate:not(:empty){display:inline;margin:0 0 0 6px;font-size:11.5px;color:#64748B}
 #panel-dashboard .dashboard-kpi .kpi-rate:empty{display:none}
 @media(max-width:900px){#adminDashboard #panel-dashboard .dashboard-kpis>.dashboard-kpi{padding:12px 6px;gap:5px}#panel-dashboard .dashboard-kpi .kpi-label{margin-bottom:5px}}#panel-dashboard .dashboard-kpi strong{font-weight:700;font-variant-numeric:normal}
+
+/* Stat values: one text color (same blue as the count values) */
+#adminArea>.stats-row #aMonthStat,
+#requestArea .stats-row #monthLabel,
+#requestArea .stats-row #deadlineLabel{color:#2563EB}
+
+/* Staff stats: same look as the admin stats (plain orange icons, same text sizes) */
+body.staff-page #requestArea .stats-row .staff-stat-frame{display:contents;background:none}
+body.staff-page #requestArea .stats-row .staff-stat-frame .stat-icon{width:23px;height:23px;flex:0 0 23px;color:#1D4ED8}
+body.staff-page #requestArea .stats-row .stat-label{color:#64748B}
+body.staff-page #requestArea .stats-row #monthLabel,
+body.staff-page #requestArea .stats-row #deadlineLabel{font-size:18px;line-height:1.35}
+body.staff-page #requestArea .stats-row #requestCount{font-size:28px;line-height:1.1}
+@media (max-width:900px){
+  body.staff-page #requestArea .stats-row .stat-label{font-size:11.5px}
+  body.staff-page #requestArea .stats-row #monthLabel,
+  body.staff-page #requestArea .stats-row #deadlineLabel{font-size:12.5px;line-height:1.4}
+  body.staff-page #requestArea .stats-row #requestCount{font-size:24px}
+}
+@media (max-width:760px){
+  body.staff-page #requestArea .stats-row .staff-stat-frame .stat-icon{width:18px;height:18px;flex-basis:18px}
+}
